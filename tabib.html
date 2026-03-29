@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tabib — Trouvez votre médecin au Maroc · Shita Health Systems</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/lucide-react@0.383.0/dist/umd/lucide-react.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+  body { font-family: 'Inter', sans-serif; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .animate-float { animation: float 4s ease-in-out infinite; }
+  @keyframes pulse-slow { 0%,100%{opacity:1} 50%{opacity:0.5} }
+  .animate-pulse-slow { animation: pulse-slow 3s ease-in-out infinite; }
+</style>
+</head>
+<body class="bg-slate-950">
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef } = React;
+const {
+  ArrowRight, Calendar, CheckCircle2, ChevronDown, Clock, Download,
+  FileText, Heart, Lock, MapPin, Menu, MessageCircle, Phone, Pill,
+  Search, Shield, Smartphone, Star, Stethoscope, User, X, Zap,
+  Bell, Activity, Eye, Sparkles
+} = lucideReact;
+
+import {
+  ArrowRight,
+  Calendar,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  Download,
+  FileText,
+  Heart,
+  Lock,
+  MapPin,
+  Menu,
+  MessageCircle,
+  Phone,
+  Pill,
+  Search,
+  Shield,
+  Smartphone,
+  Star,
+  Stethoscope,
+  User,
+  X,
+  Zap,
+  Bell,
+  Activity,
+  Eye,
+  Sparkles,
+} from "lucide-react";
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TABIB — Patient-Facing Landing Page
+   Theme: Dark slate-950 with teal/emerald accents (Shita Health Systems)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+// ─── Logo Components ─────────────────────────────────────────────────────────
+
+const TabibLogo = ({ size = "md" }) => {
+  const dims = size === "lg" ? "w-14 h-14" : size === "md" ? "w-9 h-9" ;
+  const textSize = size === "lg" ? "text-3xl" : size === "md" ? "text-xl" ;
+  return (
+    <div className="flex items-center gap-2.5">
+      <div className={`${dims} bg-[#0f172a] border border-slate-700 rounded-xl flex items-center justify-center text-[#10b981] font-black ${textSize} shadow-lg`}>
+        T
+      </div>
+      <span className={`${textSize} font-black tracking-tight text-white`}>
+        Tab<span className="text-[#10b981]">ib</span>
+      </span>
+    </div>
+  );
+};
+
+const ShitaLogo = () => (
+  <span className="text-emerald-500 font-black text-xs tracking-[0.15em] uppercase">
+    Shita Health Systems
+  </span>
+);
+
+// ─── Section Badge ───────────────────────────────────────────────────────────
+
+function SectionBadge({ label, icon: Icon }) {
+  return (
+    <div className="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 px-5 py-2.5 rounded-full text-emerald-400 text-[10px] font-black uppercase tracking-[0.2em] mb-8">
+      <Icon className="w-3.5 h-3.5" />
+      {label}
+    </div>
+  );
+}
+
+// ─── Animated Counter ────────────────────────────────────────────────────────
+
+function AnimatedCounter({ target, suffix = "", prefix = "" }) {
+  const [count, setCount] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+  const counted = useRef(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !counted.current) {
+          counted.current = true;
+          let start = 0;
+          const duration = 2000;
+          const stepTime = 20;
+          const steps = duration / stepTime;
+          const increment = target / steps;
+          const timer = setInterval(() => {
+            start += increment;
+            if (start >= target) {
+              setCount(target);
+              clearInterval(timer);
+            } else {
+              setCount(Math.floor(start));
+            }
+          }, stepTime);
+        }
+      },
+      { threshold: 0.5 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [target]);
+
+  return (
+    <div ref={ref} className="text-4xl md:text-5xl font-black text-white tracking-tighter italic">
+      {prefix}{count.toLocaleString()}{suffix}
+    </div>
+  );
+}
+
+// ─── Phone Mockup Component ─────────────────────────────────────────────────
+
+function PhoneMockup({ children, className = "" }) {
+  return (
+    <div className={`relative mx-auto ${className}`}>
+      <div className="w-[280px] md:w-[320px] bg-slate-900 rounded-[2.5rem] border-2 border-slate-700 p-2 shadow-2xl shadow-emerald-500/10">
+        {/* Notch */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-28 h-6 bg-slate-900 rounded-b-2xl border-x-2 border-b-2 border-slate-700 z-10" />
+        {/* Screen */}
+        <div className="bg-[#0c1222] rounded-[2rem] overflow-hidden min-h-[500px] md:min-h-[560px] relative">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Feature Card ────────────────────────────────────────────────────────────
+
+function FeatureCard({
+  icon: Icon,
+  title,
+  description,
+  accent = "emerald",
+}) {
+  const colors = {
+    emerald,
+    blue,
+    purple,
+    amber,
+  };
+  const iconColors = {
+    emerald,
+    blue,
+    purple,
+    amber,
+  };
+
+  return (
+    <div className={`group relative bg-slate-900/50 border border-slate-800 rounded-3xl p-8 hover:bg-slate-900 transition-all duration-500 ${colors[accent].split(" ").slice(2).join(" ")}`}>
+      <div className={`w-14 h-14 ${colors[accent].split(" ").slice(0, 2).join(" ")} rounded-2xl flex items-center justify-center mb-6`}>
+        <Icon className={`w-7 h-7 ${iconColors[accent]}`} />
+      </div>
+      <h4 className="text-xl font-bold text-white mb-3">{title}</h4>
+      <p className="text-slate-400 text-sm leading-relaxed">{description}</p>
+    </div>
+  );
+}
+
+// ─── Step Card ───────────────────────────────────────────────────────────────
+
+function StepCard({
+  step,
+  title,
+  description,
+  icon: Icon,
+}) {
+  return (
+    <div className="relative flex gap-6 group">
+      <div className="flex flex-col items-center">
+        <div className="w-14 h-14 bg-emerald-500/20 border-2 border-emerald-500/40 rounded-2xl flex items-center justify-center text-emerald-400 font-black text-lg group-hover:bg-emerald-500 group-hover:text-slate-950 transition-all duration-300">
+          {step}
+        </div>
+        {step < 4 && <div className="w-0.5 h-full bg-gradient-to-b from-emerald-500/30 to-transparent mt-2" />}
+      </div>
+      <div className="pb-12">
+        <div className="flex items-center gap-3 mb-2">
+          <Icon className="w-5 h-5 text-emerald-400" />
+          <h4 className="text-lg font-bold text-white">{title}</h4>
+        </div>
+        <p className="text-slate-400 text-sm leading-relaxed max-w-md">{description}</p>
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MAIN APP
+// ═══════════════════════════════════════════════════════════════════════════
+
+const App = () => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-emerald-500/30 overflow-x-hidden">
+      {/* ─── NAVBAR ─────────────────────────────────────────────────────── */}
+      <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${scrolled ? "bg-slate-950/95 backdrop-blur-xl border-b border-slate-800/50 shadow-2xl" }`}>
+        <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <TabibLogo />
+            <div className="hidden md:block h-5 w-px bg-slate-800" />
+            <ShitaLogo />
+          </div>
+
+          {/* Desktop Nav */}
+          <div className="hidden lg:flex items-center gap-8 text-[11px] font-bold uppercase tracking-[0.15em] text-slate-500">
+            <a href="#services" className="hover:text-emerald-400 transition-colors">Services</a>
+            <a href="#experience" className="hover:text-emerald-400 transition-colors">Expérience</a>
+            <a href="#fonctionnalites" className="hover:text-emerald-400 transition-colors">Fonctionnalités</a>
+            <a href="#securite" className="hover:text-emerald-400 transition-colors">Sécurité</a>
+            <a href="#temoignages" className="hover:text-emerald-400 transition-colors">Avis</a>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <a
+              href="#telecharger"
+              className="hidden sm:flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg shadow-emerald-500/20"
+            >
+              <Download className="w-4 h-4" />
+              Télécharger
+            </a>
+            <button
+              className="lg:hidden p-2 text-slate-400 hover:text-white"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Menu */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden bg-slate-950/98 backdrop-blur-xl border-t border-slate-800 px-4 py-8 space-y-4">
+            {["services", "experience", "fonctionnalites", "securite", "temoignages", "telecharger"].map((id) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                className="block text-sm font-bold uppercase tracking-widest text-slate-400 hover:text-emerald-400 py-2"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                {id === "telecharger" ? "📲 Télécharger" : id.charAt(0).toUpperCase() + id.slice(1)}
+              </a>
+            ))}
+          </div>
+        )}
+      </nav>
+
+      {/* ─── HERO ───────────────────────────────────────────────────────── */}
+      <header className="relative pt-40 pb-24 md:pt-48 md:pb-32 overflow-hidden">
+        {/* Background Effects */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_-10%,#064e3b,transparent_60%)] opacity-40" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_120%,#1e3a5f,transparent_60%)] opacity-20" />
+        <div className="absolute top-40 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-emerald-500/5 blur-[150px] rounded-full" />
+
+        <div className="max-w-7xl mx-auto px-4 relative z-10">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            {/* Left: Text */}
+            <div>
+              <SectionBadge label="Application Patient" icon={Smartphone} />
+
+              <h1 className="text-5xl md:text-[4.5rem] font-black mb-8 tracking-tighter leading-[0.95]">
+                VOTRE SANTÉ,
+                <br />
+                <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+                  SIMPLIFIÉE.
+                </span>
+              </h1>
+
+              <p className="text-lg md:text-xl text-slate-400 max-w-xl mb-10 leading-relaxed font-light">
+                Prenez rendez-vous avec votre médecin en 30 secondes, recevez vos ordonnances numériques, et gardez tout votre historique médical dans votre poche.{" "}
+                <span className="text-emerald-400 font-semibold">Gratuit. Pour toujours.</span>
+              </p>
+
+              <div className="flex flex-wrap gap-4 mb-12">
+                <a
+                  href="#telecharger"
+                  className="flex items-center gap-3 bg-emerald-600 hover:bg-emerald-500 text-white px-8 py-4 rounded-2xl font-bold text-base transition-all shadow-xl shadow-emerald-500/20 active:scale-95"
+                >
+                  <Download className="w-5 h-5" />
+                  Télécharger Gratuitement
+                </a>
+                <a
+                  href="#experience"
+                  className="flex items-center gap-3 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white px-8 py-4 rounded-2xl font-bold text-base transition-all active:scale-95"
+                >
+                  Découvrir
+                  <ChevronDown className="w-5 h-5" />
+                </a>
+              </div>
+
+              {/* Trust Badges */}
+              <div className="flex flex-wrap items-center gap-6 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-600">
+                <div className="flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-emerald-500/60" />
+                  Données Chiffrées
+                </div>
+                <div className="flex items-center gap-2">
+                  <Star className="w-4 h-4 text-emerald-500/60" />
+                  100% Gratuit
+                </div>
+                <div className="flex items-center gap-2">
+                  <Zap className="w-4 h-4 text-emerald-500/60" />
+                  Instantané
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Phone Mockup */}
+            <div className="hidden lg:block">
+              <PhoneMockup>
+                {/* Simulated Tabib App Screen */}
+                <div className="p-5 pt-10">
+                  {/* Status Bar */}
+                  <div className="flex items-center justify-between text-[10px] text-slate-500 mb-6 px-1">
+                    <span>09:41</span>
+                    <div className="flex gap-1">
+                      <Activity className="w-3 h-3" />
+                      <span>5G</span>
+                    </div>
+                  </div>
+
+                  {/* App Header */}
+                  <div className="flex items-center justify-between mb-8">
+                    <div>
+                      <p className="text-slate-500 text-xs">Bonjour 👋</p>
+                      <p className="text-white font-bold text-lg">Fatima Zahra</p>
+                    </div>
+                    <div className="w-10 h-10 bg-emerald-500/20 rounded-full flex items-center justify-center">
+                      <User className="w-5 h-5 text-emerald-400" />
+                    </div>
+                  </div>
+
+                  {/* Search Bar */}
+                  <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl px-4 py-3 flex items-center gap-3 mb-6">
+                    <Search className="w-4 h-4 text-slate-500" />
+                    <span className="text-slate-500 text-xs">Rechercher un médecin...</span>
+                  </div>
+
+                  {/* Quick Actions */}
+                  <div className="grid grid-cols-4 gap-3 mb-6">
+                    {[
+                      { icon: Calendar, label, color },
+                      { icon: FileText, label, color },
+                      { icon: Pill, label, color },
+                      { icon: MapPin, label, color },
+                    ].map((item, i) => (
+                      <div key={i} className="flex flex-col items-center gap-1.5">
+                        <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${item.color}`}>
+                          <item.icon className="w-5 h-5" />
+                        </div>
+                        <span className="text-[10px] text-slate-400 font-medium">{item.label}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Upcoming RDV */}
+                  <div className="mb-5">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-white font-bold text-xs">Prochain Rendez-vous</span>
+                      <span className="text-emerald-400 text-[10px] font-semibold">Voir tout →</span>
+                    </div>
+                    <div className="bg-gradient-to-r from-emerald-500/10 to-teal-500/5 border border-emerald-500/20 rounded-2xl p-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-emerald-500/20 rounded-xl flex items-center justify-center text-emerald-400 font-bold text-sm">
+                          AK
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-white font-bold text-sm">Dr. Amine Karimi</p>
+                          <p className="text-slate-400 text-[10px]">Cardiologue · Casablanca</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-4 mt-3 pt-3 border-t border-emerald-500/10">
+                        <div className="flex items-center gap-1.5 text-[10px] text-emerald-400">
+                          <Calendar className="w-3 h-3" />
+                          <span>25 Mars 2026</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-[10px] text-emerald-400">
+                          <Clock className="w-3 h-3" />
+                          <span>10:30</span>
+                        </div>
+                        <div className="ml-auto bg-emerald-500/20 text-emerald-400 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">
+                          Confirmé
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Recent Doctors */}
+                  <div>
+                    <span className="text-white font-bold text-xs mb-3 block">Médecins Récents</span>
+                    <div className="space-y-2">
+                      {[
+                        { name, spec, initials, color },
+                        { name, spec, initials, color },
+                      ].map((doc, i) => (
+                        <div key={i} className="flex items-center gap-3 bg-slate-800/30 rounded-xl p-3">
+                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-[10px] font-bold ${doc.color}`}>
+                            {doc.initials}
+                          </div>
+                          <div className="flex-1">
+                            <p className="text-white text-xs font-semibold">{doc.name}</p>
+                            <p className="text-slate-500 text-[10px]">{doc.spec}</p>
+                          </div>
+                          <ArrowRight className="w-3.5 h-3.5 text-slate-600" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </PhoneMockup>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* ─── STATS BAR ──────────────────────────────────────────────────── */}
+      <section className="py-16 bg-slate-900/40 border-y border-slate-800/50">
+        <div className="max-w-6xl mx-auto px-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+            {[
+              { target: 30, suffix, label },
+              { target: 100, suffix, label },
+              { target: 0, suffix, label, prefix, display },
+              { target: 24, suffix, label },
+            ].map((stat, i) => (
+              <div key={i}>
+                {stat.display ? (
+                  <div className="text-4xl md:text-5xl font-black text-white tracking-tighter italic">{stat.display}</div>
+                ) : (
+                  <AnimatedCounter target={stat.target} suffix={stat.suffix} prefix={stat.prefix || ""} />
+                )}
+                <div className="text-slate-500 text-xs font-bold uppercase tracking-widest mt-2">{stat.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── LE PROBLÈME ────────────────────────────────────────────────── */}
+      <section id="services" className="py-24 md:py-32">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="text-center mb-20">
+            <SectionBadge label="Le Constat" icon={Eye} />
+            <h2 className="text-4xl md:text-5xl font-black text-white mb-6 tracking-tighter italic">
+              LA SANTÉ AU MAROC MÉRITE
+              <br />
+              <span className="text-emerald-400">UNE MEILLEURE EXPÉRIENCE.</span>
+            </h2>
+            <p className="text-lg text-slate-400 max-w-2xl mx-auto font-light">
+              Des heures d'attente, des ordonnances perdues, aucune traçabilité... Tabib élimine chaque frustration du parcours patient.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              {
+                before,
+                after,
+                label,
+              },
+              {
+                before,
+                after,
+                label,
+              },
+              {
+                before,
+                after,
+                label,
+              },
+            ].map((item, i) => (
+              <div key={i} className="bg-slate-900/50 border border-slate-800 rounded-3xl p-8 hover:border-slate-700 transition-all">
+                <div className="text-emerald-400 text-[10px] font-black uppercase tracking-[0.2em] mb-6">{item.label}</div>
+                <div className="space-y-4">
+                  <div className="bg-red-500/5 border border-red-500/10 rounded-xl p-4">
+                    <div className="text-[10px] text-red-400 font-bold uppercase mb-1.5">❌ Avant Tabib</div>
+                    <p className="text-slate-400 text-sm">{item.before}</p>
+                  </div>
+                  <div className="bg-emerald-500/5 border border-emerald-500/10 rounded-xl p-4">
+                    <div className="text-[10px] text-emerald-400 font-bold uppercase mb-1.5">✅ Avec Tabib</div>
+                    <p className="text-slate-300 text-sm font-medium">{item.after}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── COMMENT ÇA MARCHE (Journey) ────────────────────────────────── */}
+      <section id="experience" className="py-24 md:py-32 bg-slate-900/30">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid lg:grid-cols-2 gap-20 items-center">
+            {/* Left: Steps */}
+            <div>
+              <SectionBadge label="Votre Parcours" icon={Sparkles} />
+              <h2 className="text-4xl md:text-5xl font-black text-white mb-6 tracking-tighter italic">
+                DE LA RECHERCHE
+                <br />
+                <span className="text-emerald-400">AU SUIVI. EN 4 ÉTAPES.</span>
+              </h2>
+              <p className="text-slate-400 text-lg mb-12 font-light">
+                Une expérience pensée pour simplifier chaque interaction avec le système de santé.
+              </p>
+
+              <div className="space-y-0">
+                <StepCard
+                  step={1}
+                  icon={Search}
+                  title="Trouvez Votre Médecin"
+                  description="Cherchez par spécialité, localisation ou nom. Consultez les avis des autres patients, les horaires disponibles et les tarifs."
+                />
+                <StepCard
+                  step={2}
+                  icon={Calendar}
+                  title="Réservez en 30 Secondes"
+                  description="Choisissez le créneau qui vous convient et confirmez en un tap. Recevez un rappel automatique la veille et le jour J."
+                />
+                <StepCard
+                  step={3}
+                  icon={Stethoscope}
+                  title="Consultez en Toute Sérénité"
+                  description="Votre médecin a déjà accès à votre DMP via Shifaa. Plus besoin de répéter votre historique — il sait tout."
+                />
+                <StepCard
+                  step={4}
+                  icon={FileText}
+                  title="Recevez Tout sur Tabib"
+                  description="Ordonnance numérique, certificat médical, compte-rendu — tout est poussé instantanément dans votre app. Pour toujours."
+                />
+              </div>
+            </div>
+
+            {/* Right: Phone showing journey */}
+            <div className="hidden lg:flex justify-center">
+              <PhoneMockup>
+                <div className="p-5 pt-10">
+                  {/* Status Bar */}
+                  <div className="flex items-center justify-between text-[10px] text-slate-500 mb-6 px-1">
+                    <span>14:22</span>
+                    <div className="flex gap-1">
+                      <Activity className="w-3 h-3" />
+                      <span>4G</span>
+                    </div>
+                  </div>
+
+                  {/* Booking Screen */}
+                  <div className="mb-5">
+                    <div className="flex items-center gap-2 mb-6">
+                      <div className="w-7 h-7 bg-[#0f172a] border border-slate-700 rounded-lg flex items-center justify-center text-emerald-400 font-bold text-xs">T</div>
+                      <span className="text-white font-bold text-sm">Prise de Rendez-vous</span>
+                    </div>
+
+                    {/* Doctor Profile */}
+                    <div className="bg-slate-800/40 border border-slate-700/30 rounded-2xl p-4 mb-4">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center text-blue-400 font-bold">NB</div>
+                        <div>
+                          <p className="text-white font-bold text-sm">Dr. Nadia Benali</p>
+                          <p className="text-slate-500 text-[10px]">Dermatologue · Rabat</p>
+                          <div className="flex items-center gap-0.5 mt-1">
+                            {[1, 2, 3, 4, 5].map((s) => (
+                              <Star key={s} className={`w-3 h-3 ${s <= 4 ? "text-amber-400 fill-amber-400" }`} />
+                            ))}
+                            <span className="text-slate-500 text-[9px] ml-1">(127)</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 text-[10px] text-slate-400">
+                        <MapPin className="w-3 h-3" />
+                        <span>Av. Mohammed V, Agdal</span>
+                      </div>
+                    </div>
+
+                    {/* Date Selection */}
+                    <div className="mb-4">
+                      <span className="text-white text-xs font-bold mb-3 block">Choisir la date</span>
+                      <div className="grid grid-cols-5 gap-2">
+                        {[
+                          { day, date, active: false },
+                          { day, date, active: true },
+                          { day, date, active: false },
+                          { day, date, active: false },
+                          { day, date, active: false },
+                        ].map((d, i) => (
+                          <div
+                            key={i}
+                            className={`flex flex-col items-center py-2 rounded-xl text-[10px] font-medium ${
+                              d.active ? "bg-emerald-500 text-slate-950" 
+                            }`}
+                          >
+                            <span>{d.day}</span>
+                            <span className="font-black text-sm">{d.date}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Time Slots */}
+                    <div className="mb-5">
+                      <span className="text-white text-xs font-bold mb-3 block">Créneaux Disponibles</span>
+                      <div className="grid grid-cols-3 gap-2">
+                        {["09:00", "09:30", "10:00", "10:30", "11:00", "14:30"].map((t, i) => (
+                          <div
+                            key={i}
+                            className={`text-center py-2 rounded-xl text-[11px] font-bold ${
+                              i === 2 ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" 
+                            }`}
+                          >
+                            {t}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* CTA */}
+                    <button className="w-full bg-emerald-500 text-slate-950 font-bold py-3.5 rounded-xl text-sm flex items-center justify-center gap-2">
+                      Confirmer le RDV
+                      <CheckCircle2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </PhoneMockup>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── FONCTIONNALITÉS DÉTAILLÉES ──────────────────────────────────── */}
+      <section id="fonctionnalites" className="py-24 md:py-32">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="text-center mb-20">
+            <SectionBadge label="Fonctionnalités" icon={Zap} />
+            <h2 className="text-4xl md:text-5xl font-black text-white mb-6 tracking-tighter italic">
+              TOUT CE DONT VOUS AVEZ BESOIN.
+              <br />
+              <span className="text-emerald-400">DANS UNE SEULE APP.</span>
+            </h2>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <FeatureCard
+              icon={Calendar}
+              title="Réservation Intelligente"
+              description="Prise de RDV en temps réel, synchronisée avec l'agenda du médecin via Shifaa. Visibilité instantanée des créneaux libres, 24h/24."
+              accent="emerald"
+            />
+            <FeatureCard
+              icon={Bell}
+              title="Rappels Automatiques"
+              description="Notification push la veille et 2h avant votre consultation. Fini les oublis — réduisez les no-shows de 90% pour vous et votre médecin."
+              accent="blue"
+            />
+            <FeatureCard
+              icon={FileText}
+              title="Dossier Médical Partagé"
+              description="Votre DMP complet : historique des consultations, résultats d'analyses, allergies, traitements en cours. Partagé automatiquement avec vos praticiens."
+              accent="purple"
+            />
+            <FeatureCard
+              icon={Pill}
+              title="Ordonnances Numériques"
+              description="Recevez vos ordonnances directement dans l'app après chaque consultation. Lisibles, organisées par date, jamais perdues."
+              accent="amber"
+            />
+            <FeatureCard
+              icon={Star}
+              title="Avis & Notations"
+              description="Consultez les avis vérifiés des patients. Notez vos médecins après chaque visite pour aider la communauté à faire les meilleurs choix."
+              accent="emerald"
+            />
+            <FeatureCard
+              icon={MapPin}
+              title="Géolocalisation & Carte"
+              description="Trouvez les médecins proches de vous sur une carte interactive. Filtrez par spécialité, disponibilité et tarifs. Navigation GPS intégrée."
+              accent="blue"
+            />
+          </div>
+
+          {/* Bonus Features Strip */}
+          <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4">
+            {[
+              { icon: Phone, label },
+              { icon: MessageCircle, label },
+              { icon: Heart, label },
+              { icon: User, label },
+            ].map((item, i) => (
+              <div key={i} className="flex items-center gap-3 bg-slate-900/50 border border-slate-800 rounded-2xl p-4 hover:border-emerald-500/30 transition-all">
+                <item.icon className="w-5 h-5 text-emerald-400 flex-shrink-0" />
+                <span className="text-white text-sm font-semibold">{item.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── INTÉGRATION SHIFAA (pour le patient) ──────────────────────── */}
+      <section className="py-24 md:py-32 bg-slate-900/30">
+        <div className="max-w-5xl mx-auto px-4">
+          <div className="bg-[#0f172a] border border-slate-800 rounded-[3rem] p-8 md:p-14 relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-500" />
+            <div className="absolute -right-20 -bottom-20 opacity-5">
+              <Zap size={300} />
+            </div>
+
+            <div className="text-center mb-14 relative z-10">
+              <SectionBadge label="Écosystème Connecté" icon={Activity} />
+              <h3 className="text-3xl md:text-4xl font-black text-white mb-4 tracking-tight italic">
+                POURQUOI TABIB EST <span className="text-emerald-400">UNIQUE</span>
+              </h3>
+              <p className="text-slate-400 max-w-2xl mx-auto">
+                Tabib n'est pas une simple app de RDV. C'est le portail patient de l'écosystème{" "}
+                <span className="text-emerald-400 font-bold">Shita Health Systems</span>, synchronisé en temps réel avec le logiciel{" "}
+                <span className="text-white font-bold">Shifaa</span> utilisé par votre médecin.
+              </p>
+            </div>
+
+            {/* Sync Visualization */}
+            <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-12 mb-14 relative z-10">
+              <div className="w-48 bg-slate-800/50 border border-slate-700/50 rounded-3xl p-6 text-center">
+                <div className="w-12 h-12 bg-emerald-500/20 rounded-xl flex items-center justify-center mx-auto mb-3 text-emerald-400 font-black text-xl">S</div>
+                <p className="text-white font-bold text-sm mb-1">Shifaa</p>
+                <p className="text-slate-500 text-[10px] uppercase font-bold tracking-wider">Côté Médecin</p>
+              </div>
+
+              <div className="flex flex-col items-center gap-1">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-0.5 bg-emerald-500 rounded-full" />
+                  <Zap className="w-5 h-5 text-yellow-500 animate-pulse" />
+                  <div className="w-8 h-0.5 bg-emerald-500 rounded-full" />
+                </div>
+                <span className="text-[9px] text-slate-500 uppercase font-bold tracking-widest">Sync Temps Réel</span>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-0.5 bg-blue-500 rounded-full" />
+                  <Zap className="w-5 h-5 text-yellow-500 animate-pulse" />
+                  <div className="w-8 h-0.5 bg-blue-500 rounded-full" />
+                </div>
+              </div>
+
+              <div className="w-48 bg-slate-800/50 border border-slate-700/50 rounded-3xl p-6 text-center">
+                <div className="w-12 h-12 bg-[#0f172a] border border-slate-600 rounded-xl flex items-center justify-center mx-auto mb-3 text-emerald-400 font-black text-xl">T</div>
+                <p className="text-white font-bold text-sm mb-1">Tabib</p>
+                <p className="text-slate-500 text-[10px] uppercase font-bold tracking-wider">Côté Patient</p>
+              </div>
+            </div>
+
+            {/* What syncs */}
+            <div className="grid sm:grid-cols-3 gap-4 relative z-10">
+              {[
+                {
+                  title,
+                  desc,
+                  icon: Calendar,
+                },
+                {
+                  title,
+                  desc,
+                  icon: Pill,
+                },
+                {
+                  title,
+                  desc,
+                  icon: FileText,
+                },
+              ].map((item, i) => (
+                <div key={i} className="bg-slate-950/50 border border-slate-800 rounded-2xl p-5">
+                  <item.icon className="w-6 h-6 text-emerald-400 mb-3" />
+                  <h5 className="text-white font-bold text-sm mb-2">{item.title}</h5>
+                  <p className="text-slate-500 text-[11px] leading-relaxed">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── SÉCURITÉ & CONFIDENTIALITÉ ─────────────────────────────────── */}
+      <section id="securite" className="py-24 md:py-32">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            <div>
+              <SectionBadge label="Sécurité & Confidentialité" icon={Shield} />
+              <h2 className="text-4xl md:text-5xl font-black text-white mb-6 tracking-tighter italic">
+                VOS DONNÉES DE SANTÉ
+                <br />
+                <span className="text-emerald-400">SONT SACRÉES.</span>
+              </h2>
+              <p className="text-lg text-slate-400 mb-10 font-light leading-relaxed">
+                Chez Shita Health Systems, la protection de vos informations médicales n'est pas une option — c'est le fondement de notre architecture.
+              </p>
+
+              <div className="space-y-6">
+                {[
+                  {
+                    icon: Lock,
+                    title,
+                    desc,
+                  },
+                  {
+                    icon: Shield,
+                    title,
+                    desc,
+                  },
+                  {
+                    icon: Eye,
+                    title,
+                    desc,
+                  },
+                  {
+                    icon: MapPin,
+                    title,
+                    desc,
+                  },
+                ].map((item, i) => (
+                  <div key={i} className="flex gap-4 group">
+                    <div className="w-12 h-12 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-emerald-500/20 transition-all">
+                      <item.icon className="w-5 h-5 text-emerald-400" />
+                    </div>
+                    <div>
+                      <h4 className="text-white font-bold mb-1">{item.title}</h4>
+                      <p className="text-slate-400 text-sm leading-relaxed">{item.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Security Visual */}
+            <div className="hidden lg:flex justify-center">
+              <div className="relative">
+                <div className="w-80 h-80 bg-emerald-500/5 border-2 border-emerald-500/10 rounded-full flex items-center justify-center">
+                  <div className="w-56 h-56 bg-emerald-500/10 border-2 border-emerald-500/20 rounded-full flex items-center justify-center animate-[spin_30s_linear_infinite]">
+                    <div className="w-32 h-32 bg-emerald-500/15 border-2 border-emerald-500/30 rounded-full flex items-center justify-center animate-[spin_20s_linear_infinite_reverse]">
+                      <Shield className="w-16 h-16 text-emerald-400" />
+                    </div>
+                  </div>
+                </div>
+                {/* Floating badges */}
+                <div className="absolute top-4 right-4 bg-slate-900 border border-emerald-500/30 rounded-xl px-3 py-2 text-[10px] text-emerald-400 font-bold">
+                  🔒 SSL/TLS
+                </div>
+                <div className="absolute bottom-8 left-0 bg-slate-900 border border-emerald-500/30 rounded-xl px-3 py-2 text-[10px] text-emerald-400 font-bold">
+                  🇲🇦 CNDP
+                </div>
+                <div className="absolute top-1/2 -right-4 bg-slate-900 border border-emerald-500/30 rounded-xl px-3 py-2 text-[10px] text-emerald-400 font-bold">
+                  🛡️ AES-256
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── TÉMOIGNAGES ────────────────────────────────────────────────── */}
+      <section id="temoignages" className="py-24 md:py-32 bg-slate-900/30">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="text-center mb-16">
+            <SectionBadge label="Témoignages" icon={Heart} />
+            <h2 className="text-4xl md:text-5xl font-black text-white mb-6 tracking-tighter italic">
+              CE QUE DISENT
+              <br />
+              <span className="text-emerald-400">NOS UTILISATEURS.</span>
+            </h2>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              {
+                name,
+                age,
+                text,
+                rating: 5,
+              },
+              {
+                name,
+                age,
+                text,
+                rating: 5,
+              },
+              {
+                name,
+                age,
+                text,
+                rating: 5,
+              },
+            ].map((testimonial, i) => (
+              <div key={i} className="bg-slate-900/50 border border-slate-800 rounded-3xl p-8 hover:border-emerald-500/30 transition-all">
+                <div className="flex items-center gap-0.5 mb-6">
+                  {Array.from({ length: testimonial.rating }).map((_, j) => (
+                    <Star key={j} className="w-4 h-4 text-amber-400 fill-amber-400" />
+                  ))}
+                </div>
+                <p className="text-slate-300 text-sm leading-relaxed mb-8 italic">"{testimonial.text}"</p>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-emerald-500/20 rounded-full flex items-center justify-center text-emerald-400 font-bold text-sm">
+                    {testimonial.name.charAt(0)}
+                  </div>
+                  <div>
+                    <p className="text-white font-bold text-sm">{testimonial.name}</p>
+                    <p className="text-slate-500 text-xs">{testimonial.age}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── FAQ RAPIDE ─────────────────────────────────────────────────── */}
+      <section className="py-24 md:py-32">
+        <div className="max-w-3xl mx-auto px-4">
+          <div className="text-center mb-16">
+            <SectionBadge label="Questions Fréquentes" icon={MessageCircle} />
+            <h2 className="text-4xl font-black text-white mb-4 tracking-tighter italic">
+              VOUS VOUS DEMANDEZ ?
+            </h2>
+          </div>
+
+          <div className="space-y-4">
+            {[
+              {
+                q,
+                a,
+              },
+              {
+                q,
+                a,
+              },
+              {
+                q,
+                a,
+              },
+              {
+                q,
+                a,
+              },
+              {
+                q,
+                a,
+              },
+            ].map((faq, i) => (
+              <FAQItem key={i} question={faq.q} answer={faq.a} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── DOWNLOAD CTA FINAL ─────────────────────────────────────────── */}
+      <section id="telecharger" className="py-32 md:py-40 relative overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,#064e3b,transparent_70%)] opacity-30" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,#1e3a5f,transparent_50%)] opacity-15" />
+
+        <div className="max-w-5xl mx-auto px-4 text-center relative z-10">
+          {/* Logo */}
+          <div className="flex justify-center mb-10">
+            <TabibLogo size="lg" />
+          </div>
+
+          <h2 className="text-5xl md:text-[5.5rem] font-black mb-8 tracking-tighter leading-[0.9] text-white italic">
+            VOTRE SANTÉ
+            <br />
+            <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+              DANS VOTRE POCHE.
+            </span>
+          </h2>
+
+          <p className="text-xl text-slate-400 mb-16 max-w-2xl mx-auto font-light leading-relaxed">
+            Rejoignez des milliers de Marocains qui reprennent le contrôle de leur parcours de santé. Téléchargez Tabib gratuitement.
+          </p>
+
+          {/* Download Buttons */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-16">
+            {/* Google Play */}
+            <a
+              href="#"
+              className="group flex items-center gap-4 bg-white hover:bg-slate-100 text-slate-950 px-8 py-5 rounded-2xl font-bold text-lg transition-all shadow-2xl shadow-white/10 active:scale-95 min-w-[280px]"
+            >
+              <svg viewBox="0 0 24 24" className="w-8 h-8 flex-shrink-0" fill="none">
+                <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 01-.61-.92V2.734c0-.382.218-.72.609-.92z" fill="#4285F4" />
+                <path d="M17.215 8.383l-3.423 3.423 3.423 3.423 3.87-2.228c.44-.253.44-.89 0-1.143l-3.87-2.475z" fill="#FBBC04" />
+                <path d="M3.609 1.814L13.792 12l3.423-3.617L5.727.596c-.44-.253-.975-.253-1.415 0l-.703.418-.0.8z" fill="#34A853" />
+                <path d="M3.609 22.186L17.215 15.806 13.792 12 3.609 22.186z" fill="#EA4335" />
+              </svg>
+              <div className="text-left">
+                <div className="text-[10px] uppercase tracking-widest text-slate-500 font-bold leading-none mb-0.5">Télécharger sur</div>
+                <div className="text-xl font-black leading-none">Google Play</div>
+              </div>
+            </a>
+
+            {/* App Store */}
+            <a
+              href="#"
+              className="group flex items-center gap-4 bg-slate-900 hover:bg-slate-800 border-2 border-slate-700 hover:border-slate-600 text-white px-8 py-5 rounded-2xl font-bold text-lg transition-all shadow-2xl active:scale-95 min-w-[280px]"
+            >
+              <svg viewBox="0 0 24 24" className="w-8 h-8 flex-shrink-0" fill="white">
+                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
+              </svg>
+              <div className="text-left">
+                <div className="text-[10px] uppercase tracking-widest text-slate-500 font-bold leading-none mb-0.5">Disponible sur</div>
+                <div className="text-xl font-black leading-none">App Store</div>
+              </div>
+            </a>
+          </div>
+
+          {/* QR Code Area */}
+          <div className="bg-slate-900/50 border border-slate-800 rounded-3xl p-8 max-w-sm mx-auto mb-16">
+            <div className="w-32 h-32 bg-white rounded-2xl mx-auto mb-4 flex items-center justify-center">
+              <div className="grid grid-cols-5 gap-[3px]">
+                {Array.from({ length: 25 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className={`w-4 h-4 rounded-[2px] ${
+                      [0, 1, 2, 3, 4, 5, 9, 10, 14, 15, 19, 20, 21, 22, 23, 24, 6, 12, 18, 8, 16].includes(i)
+                        ? "bg-slate-900"
+                        
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+            <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">Scannez pour télécharger</p>
+          </div>
+
+          {/* Trust Footer */}
+          <div className="flex flex-wrap justify-center gap-8 opacity-30">
+            <div className="text-sm font-black tracking-widest italic uppercase">Shita Health Systems</div>
+            <div className="text-sm font-black tracking-widest italic uppercase">Conformité CNDP</div>
+            <div className="text-sm font-black tracking-widest italic uppercase">Maroc Digital 2030</div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── FOOTER ─────────────────────────────────────────────────────── */}
+      <footer className="py-16 border-t border-slate-900/50 bg-slate-950">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid md:grid-cols-4 gap-12 mb-12">
+            <div>
+              <TabibLogo />
+              <p className="text-slate-500 text-sm mt-4 leading-relaxed">
+                L'application patient de Shita Health Systems. Votre passerelle vers une santé simplifiée.
+              </p>
+            </div>
+            <div>
+              <h5 className="text-white font-bold mb-4 text-sm">Produit</h5>
+              <div className="space-y-2 text-sm text-slate-500">
+                <p className="hover:text-emerald-400 cursor-pointer transition-colors">Fonctionnalités</p>
+                <p className="hover:text-emerald-400 cursor-pointer transition-colors">Sécurité</p>
+                <p className="hover:text-emerald-400 cursor-pointer transition-colors">Télécharger</p>
+              </div>
+            </div>
+            <div>
+              <h5 className="text-white font-bold mb-4 text-sm">Shita Health</h5>
+              <div className="space-y-2 text-sm text-slate-500">
+                <p className="hover:text-emerald-400 cursor-pointer transition-colors">À Propos</p>
+                <p className="hover:text-emerald-400 cursor-pointer transition-colors">Shifaa (Médecins)</p>
+                <p className="hover:text-emerald-400 cursor-pointer transition-colors">Contact</p>
+              </div>
+            </div>
+            <div>
+              <h5 className="text-white font-bold mb-4 text-sm">Légal</h5>
+              <div className="space-y-2 text-sm text-slate-500">
+                <p className="hover:text-emerald-400 cursor-pointer transition-colors">Politique de Confidentialité</p>
+                <p className="hover:text-emerald-400 cursor-pointer transition-colors">Conditions d'Utilisation</p>
+                <p className="hover:text-emerald-400 cursor-pointer transition-colors">CNDP</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-8 border-t border-slate-900/50 flex flex-col md:flex-row items-center justify-between gap-4">
+            <p className="text-slate-600 text-xs font-bold tracking-[0.15em] uppercase">
+              © 2026 SHITA HEALTH SYSTEMS. TOUS DROITS RÉSERVÉS.
+            </p>
+            <div className="flex items-center gap-1 text-slate-600 text-xs">
+              <span>Fait avec</span>
+              <Heart className="w-3 h-3 text-red-500 fill-red-500" />
+              <span>au Maroc 🇲🇦</span>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+// ─── FAQ Accordion Item ──────────────────────────────────────────────────────
+
+function FAQItem({ question, answer }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div
+      className={`bg-slate-900/50 border rounded-2xl overflow-hidden transition-all ${
+        open ? "border-emerald-500/30" 
+      }`}
+    >
+      <button
+        className="w-full flex items-center justify-between p-6 text-left"
+        onClick={() => setOpen(!open)}
+      >
+        <span className="text-white font-bold text-sm pr-4">{question}</span>
+        <ChevronDown
+          className={`w-5 h-5 text-emerald-400 flex-shrink-0 transition-transform duration-300 ${
+            open ? "rotate-180" 
+          }`}
+        />
+      </button>
+      <div
+        className={`overflow-hidden transition-all duration-300 ${
+          open ? "max-h-40 opacity-100" 
+        }`}
+      >
+        <p className="px-6 pb-6 text-slate-400 text-sm leading-relaxed">{answer}</p>
+      </div>
+    </div>
+  );
+}
+
+
+
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+
+<script>
+// Add back-to-SHITA link to nav after render
+window.addEventListener('load', function() {
+  setTimeout(function() {
+    var nav = document.querySelector('nav');
+    if (nav) {
+      var back = document.createElement('a');
+      back.href = 'shita.html';
+      back.innerHTML = '← SHITA';
+      back.style.cssText = 'position:fixed;top:0;left:0;z-index:9999;font-size:11px;font-weight:700;color:rgba(255,255,255,0.35);padding:8px 14px;text-decoration:none;letter-spacing:0.05em;';
+      back.onmouseover = function(){ this.style.color='#10b981'; };
+      back.onmouseout = function(){ this.style.color='rgba(255,255,255,0.35)'; };
+      document.body.appendChild(back);
+    }
+  }, 500);
+});
+</script>
+</body>
+</html>

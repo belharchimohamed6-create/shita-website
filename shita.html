@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SHITA Health Systems — L'OS de la Santé Privée au Maroc</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+  body { font-family: 'Inter', sans-serif; }
+  @keyframes shimmer { 0%,100%{opacity:0.3} 50%{opacity:1} }
+  .animate-shimmer { animation: shimmer 2s infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .animate-float { animation: float 4s ease-in-out infinite; }
+  .gradient-text { background: linear-gradient(135deg, #34d399, #5eead4, #34d399); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+</style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 selection:bg-emerald-500/30">
+
+<!-- NAV -->
+<nav class="fixed top-0 w-full z-50 bg-slate-950/80 backdrop-blur-xl border-b border-slate-800/50">
+  <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+    <div class="flex items-center gap-6">
+      <div class="text-emerald-500 font-black text-2xl tracking-tighter italic">SHITA</div>
+      <div class="h-6 w-px bg-slate-800 hidden md:block"></div>
+      <div class="hidden lg:flex items-center gap-6">
+        <!-- Shifaa logo -->
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center text-white font-bold text-lg">S</div>
+          <span class="text-lg font-bold text-white">Shi<span class="text-emerald-500">faa</span></span>
+        </div>
+        <!-- Tabib logo -->
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 bg-slate-900 border border-slate-700 rounded-lg flex items-center justify-center text-emerald-400 font-bold text-lg">T</div>
+          <span class="text-lg font-bold text-white">Tabib</span>
+        </div>
+      </div>
+    </div>
+    <div class="hidden md:flex items-center gap-8 text-xs font-bold uppercase tracking-widest text-slate-500">
+      <a href="#concept" class="hover:text-emerald-400 transition-colors">Concept</a>
+      <a href="#platforms" class="hover:text-emerald-400 transition-colors">Systèmes</a>
+      <a href="#integration" class="hover:text-emerald-400 transition-colors">Écosystème</a>
+      <a href="#roi" class="hover:text-emerald-400 transition-colors">Rentabilité</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <button onclick="window.location.href='shifaa.html'" class="p-2 bg-slate-900 border border-slate-800 rounded-lg hover:bg-slate-800 transition-colors" title="Accès Shifaa">
+        <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="2"/></svg>
+      </button>
+      <button onclick="window.location.href='tabib.html'" class="p-2 bg-slate-900 border border-slate-800 rounded-lg hover:bg-slate-800 transition-colors" title="Accès Tabib">
+        <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" stroke-width="2"/><line x1="12" y1="18" x2="12" y2="18" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button onclick="window.location.href='shifaa.html'" class="hidden sm:block bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-lg font-bold text-sm transition-all">S'inscrire</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header id="concept" class="relative pt-48 pb-32 overflow-hidden">
+  <div class="absolute inset-0" style="background:radial-gradient(circle at 50% -20%, #064e3b, transparent 70%); opacity:0.3;"></div>
+  <div class="max-w-7xl mx-auto px-4 text-center relative z-10">
+    <div class="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 px-4 py-2 rounded-full text-emerald-400 text-xs font-bold uppercase tracking-widest mb-8">
+      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+      Shita Health Systems
+    </div>
+    <h1 class="text-5xl md:text-8xl font-black mb-8 tracking-tighter leading-none text-white">
+      L'OS DE LA SANTÉ<br/>
+      <span class="gradient-text">PRIVÉE AU MAROC</span>
+    </h1>
+    <p class="text-xl text-slate-400 max-w-3xl mx-auto mb-12 leading-relaxed font-light italic">
+      "Nous créons le pont technologique entre l'excellence clinique et l'expérience patient, propulsé par une infrastructure cloud sécurisée."
+    </p>
+    <div class="flex flex-wrap items-center justify-center gap-6">
+      <div class="px-8 py-4 bg-slate-900/40 backdrop-blur-md border border-slate-800 rounded-2xl flex items-center gap-4">
+        <svg class="w-8 h-8 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="text-left">
+          <div class="text-xs text-slate-500 font-bold uppercase tracking-widest mb-1">Status</div>
+          <div class="text-white font-bold">MVP OPÉRATIONNEL</div>
+        </div>
+      </div>
+      <div class="px-8 py-4 bg-slate-900/40 backdrop-blur-md border border-slate-800 rounded-2xl flex items-center gap-4">
+        <svg class="w-8 h-8 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke-width="2"/><circle cx="9" cy="7" r="4" stroke-width="2"/><path d="M23 21v-2a4 4 0 0 0-3-3.87" stroke-width="2"/><path d="M16 3.13a4 4 0 0 1 0 7.75" stroke-width="2"/></svg>
+        <div class="text-left">
+          <div class="text-xs text-slate-500 font-bold uppercase tracking-widest mb-1">Adoption</div>
+          <div class="text-white font-bold">15 MÉDECINS ENGAGÉS</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- TWO PLATFORMS -->
+<section id="platforms" class="py-24 bg-slate-950">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="text-center mb-16">
+      <h2 class="text-3xl font-bold text-white mb-4">Un Écosystème Unifié</h2>
+      <div class="h-1 w-20 bg-emerald-500 mx-auto rounded-full"></div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-8">
+
+      <!-- SHIFAA -->
+      <div class="group relative bg-slate-900 border border-slate-800 rounded-3xl p-12 overflow-hidden hover:border-emerald-500/50 transition-all duration-500">
+        <div class="relative z-10">
+          <div class="flex items-center gap-2 mb-10">
+            <div class="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center text-white font-bold text-xl">S</div>
+            <span class="text-2xl font-bold text-white">Shi<span class="text-emerald-500">faa</span></span>
+          </div>
+          <h3 class="text-4xl font-black text-white mb-6 tracking-tight italic">L'OS DU CABINET</h3>
+          <p class="text-slate-400 mb-10 text-lg leading-relaxed">Plateforme SaaS B2B permettant aux médecins de piloter leur activité avec une précision chirurgicale.</p>
+          <div class="grid grid-cols-2 gap-4 mb-10">
+            <div class="flex items-center gap-2 text-slate-300"><svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" stroke-width="2" stroke-linecap="round"/></svg><span class="text-sm font-semibold">Caisse Auto</span></div>
+            <div class="flex items-center gap-2 text-slate-300"><svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" stroke-width="2"/><line x1="16" y1="2" x2="16" y2="6" stroke-width="2"/><line x1="8" y1="2" x2="8" y2="6" stroke-width="2"/><line x1="3" y1="10" x2="21" y2="10" stroke-width="2"/></svg><span class="text-sm font-semibold">Agenda Sync</span></div>
+            <div class="flex items-center gap-2 text-slate-300"><svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" stroke-width="2"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" stroke-width="2"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" stroke-width="2"/></svg><span class="text-sm font-semibold">Dossier Patient</span></div>
+            <div class="flex items-center gap-2 text-slate-300"><svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" stroke-width="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4" stroke-width="2"/></svg><span class="text-sm font-semibold">Sécurité CNDP</span></div>
+          </div>
+          <button onclick="window.location.href='shifaa.html'" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white p-5 rounded-2xl font-bold transition-all shadow-xl flex items-center justify-center gap-2">
+            Démarrer avec Shifaa
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12" stroke-width="2" stroke-linecap="round"/><polyline points="12 5 19 12 12 19" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- TABIB -->
+      <div class="group relative bg-slate-900 border border-slate-800 rounded-3xl p-12 overflow-hidden hover:border-blue-500/50 transition-all duration-500">
+        <div class="relative z-10">
+          <div class="flex items-center gap-2 mb-10">
+            <div class="w-10 h-10 bg-slate-950 border border-slate-700 rounded-xl flex items-center justify-center text-emerald-400 font-bold text-xl">T</div>
+            <span class="text-2xl font-bold text-white">Tabib</span>
+          </div>
+          <h3 class="text-4xl font-black text-white mb-6 tracking-tight italic">L'APP PATIENT</h3>
+          <p class="text-slate-400 mb-10 text-lg leading-relaxed">Portail mobile B2C gratuit offrant une expérience de soin fluide et connectée à chaque citoyen.</p>
+          <div class="grid grid-cols-2 gap-4 mb-10">
+            <div class="flex items-center gap-2 text-slate-300"><svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" stroke-width="2"/></svg><span class="text-sm font-semibold">Booking 24/7</span></div>
+            <div class="flex items-center gap-2 text-slate-300"><svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><globe class="w-4 h-4"/><circle cx="12" cy="12" r="10" stroke-width="2"/><line x1="2" y1="12" x2="22" y2="12" stroke-width="2"/></svg><span class="text-sm font-semibold">Suivi Soins</span></div>
+            <div class="flex items-center gap-2 text-slate-300"><svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" stroke-width="2" stroke-linecap="round"/></svg><span class="text-sm font-semibold">Ordonnances</span></div>
+            <div class="flex items-center gap-2 text-slate-300"><svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke-width="2"/><circle cx="9" cy="7" r="4" stroke-width="2"/></svg><span class="text-sm font-semibold">Historique</span></div>
+          </div>
+          <button onclick="window.location.href='tabib.html'" class="w-full bg-slate-800 hover:bg-slate-700 text-white p-5 rounded-2xl font-bold transition-all flex items-center justify-center gap-2">
+            Installer Tabib
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" stroke-width="2"/><line x1="12" y1="18" x2="12.01" y2="18" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- INTEGRATION -->
+<section id="integration" class="py-24 bg-slate-900/30">
+  <div class="max-w-5xl mx-auto px-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-12 relative overflow-hidden">
+      <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 via-blue-500 to-emerald-500"></div>
+      <div class="text-center mb-12">
+        <div class="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 px-4 py-2 rounded-full text-emerald-400 text-xs font-bold uppercase tracking-widest mb-6">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" stroke-width="2" stroke-linejoin="round"/></svg>
+          Connectivité API
+        </div>
+        <h3 class="text-4xl font-bold text-white mb-4 italic">Synchronisation Bidirectionnelle</h3>
+        <p class="text-slate-400">Une seule source de vérité pour les données de santé.</p>
+      </div>
+      <div class="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16">
+        <div class="w-40 h-40 bg-emerald-500/10 border-2 border-emerald-500/30 rounded-3xl flex flex-col items-center justify-center gap-3 animate-float">
+          <div class="flex items-center gap-2"><div class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center text-white font-bold">S</div><span class="text-lg font-bold text-white">Shifaa</span></div>
+          <span class="text-xs font-black uppercase text-emerald-500">Praticien</span>
+        </div>
+        <div class="flex flex-col items-center gap-3">
+          <div class="w-24 h-0.5 bg-gradient-to-r from-emerald-500 to-blue-500 animate-shimmer rounded-full"></div>
+          <svg class="text-yellow-500 w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" stroke-width="2" stroke-linejoin="round"/></svg>
+          <div class="w-24 h-0.5 bg-gradient-to-r from-blue-500 to-emerald-500 animate-shimmer rounded-full"></div>
+        </div>
+        <div class="w-40 h-40 bg-blue-500/10 border-2 border-blue-500/30 rounded-3xl flex flex-col items-center justify-center gap-3 animate-float" style="animation-delay:2s">
+          <div class="flex items-center gap-2"><div class="w-8 h-8 bg-slate-950 border border-slate-700 rounded-lg flex items-center justify-center text-emerald-400 font-bold">T</div><span class="text-lg font-bold text-white">Tabib</span></div>
+          <span class="text-xs font-black uppercase text-blue-400">Patient</span>
+        </div>
+      </div>
+      <div class="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
+        <div class="p-4 bg-slate-950/50 rounded-2xl border border-slate-800">
+          <div class="text-white font-bold mb-1 italic uppercase text-xs">Prise de RDV</div>
+          <p class="text-slate-500 text-xs">Auto-synchronisé sur l'agenda Shifaa</p>
+        </div>
+        <div class="p-4 bg-slate-950/50 rounded-2xl border border-slate-800">
+          <div class="text-white font-bold mb-1 italic uppercase text-xs">Ordonnance</div>
+          <p class="text-slate-500 text-xs">Poussée instantanément sur l'App Tabib</p>
+        </div>
+        <div class="p-4 bg-slate-950/50 rounded-2xl border border-slate-800">
+          <div class="text-white font-bold mb-1 italic uppercase text-xs">Paiement</div>
+          <p class="text-slate-500 text-xs">Traçabilité comptable Shifaa immédiate</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROI -->
+<section id="roi" class="py-24">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+      <div>
+        <div class="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 px-4 py-2 rounded-full text-emerald-400 text-xs font-bold uppercase tracking-widest mb-8">Rentabilité</div>
+        <h2 class="text-5xl font-black text-white mb-8 tracking-tighter italic">MAXIMISEZ VOS<br/>REVENUS NETS</h2>
+        <p class="text-lg text-slate-400 mb-10 leading-relaxed">L'absence de digitalisation coûte en moyenne 40 000 MAD par an aux médecins marocains. Shita Health Systems inverse la tendance.</p>
+        <div class="space-y-6">
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center flex-shrink-0 text-emerald-500 font-bold text-sm italic">-35%</div>
+            <p class="text-slate-300 text-sm mt-2">Réduction drastique des rendez-vous non honorés grâce aux rappels intelligents.</p>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center flex-shrink-0 text-emerald-500 font-bold text-sm italic">+20%</div>
+            <p class="text-slate-300 text-sm mt-2">Augmentation de la marge nette via l'optimisation des coûts fixes.</p>
+          </div>
+        </div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-10 shadow-2xl relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-transparent opacity-50"></div>
+        <h4 class="text-emerald-500 font-black text-xs uppercase tracking-widest mb-8 italic">Simulation Cabinet Type</h4>
+        <div class="space-y-8 relative z-10">
+          <div class="flex justify-between items-end border-b border-slate-800 pb-4">
+            <span class="text-slate-400 text-sm">Investissement Shifaa</span>
+            <span class="text-white font-black text-2xl tracking-tighter">450 MAD <span class="text-xs text-slate-500">/ mois</span></span>
+          </div>
+          <div class="flex justify-between items-end border-b border-slate-800 pb-4">
+            <span class="text-slate-400 text-sm">Gain Productivité Est.</span>
+            <span class="text-emerald-400 font-black text-2xl tracking-tighter">+3 300 MAD <span class="text-xs text-slate-500">/ mois</span></span>
+          </div>
+          <div class="pt-4">
+            <div class="bg-emerald-500/10 p-6 rounded-2xl border border-emerald-500/30">
+              <div class="text-slate-300 text-xs font-bold uppercase mb-2">ROI Annuel Net</div>
+              <div class="text-4xl font-black text-white italic tracking-tighter">+39 600 MAD</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="py-32 relative overflow-hidden bg-slate-950">
+  <div class="absolute inset-0" style="background:radial-gradient(circle at 50% 100%, #064e3b, transparent 70%); opacity:0.3;"></div>
+  <div class="max-w-5xl mx-auto px-4 text-center">
+    <div class="text-emerald-500 font-black text-4xl tracking-tighter italic mb-12">SHITA HEALTH SYSTEMS</div>
+    <h2 class="text-5xl md:text-7xl font-black mb-8 tracking-tighter leading-none text-white italic">
+      DÉPLOYEZ LE FUTUR<br/>
+      <span class="text-emerald-500">DÈS AUJOURD'HUI.</span>
+    </h2>
+    <p class="text-xl text-slate-400 mb-20 max-w-2xl mx-auto font-light">Une seule infrastructure, deux plateformes, une révolution pour la santé au Maroc.</p>
+    <div class="grid sm:grid-cols-2 gap-8 max-w-4xl mx-auto">
+      <button onclick="window.location.href='shifaa.html'" class="group bg-emerald-500 hover:bg-emerald-400 text-slate-950 p-12 rounded-3xl font-black text-2xl transition-all shadow-2xl shadow-emerald-500/30 flex flex-col items-center gap-6 text-center active:scale-95">
+        <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="2"/></svg>
+        <div>
+          <div>Onboarding Shifaa</div>
+          <div class="text-xs font-black opacity-70 uppercase tracking-widest mt-2">Démarrer l'essai gratuit</div>
+        </div>
+      </button>
+      <button onclick="window.location.href='tabib.html'" class="group bg-slate-900 border-2 border-slate-800 hover:border-blue-500 text-white p-12 rounded-3xl font-black text-2xl transition-all shadow-2xl flex flex-col items-center gap-6 text-center active:scale-95">
+        <svg class="w-16 h-16 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" stroke-width="2"/><line x1="12" y1="18" x2="12.01" y2="18" stroke-width="2" stroke-linecap="round"/></svg>
+        <div>
+          <div>Utiliser Tabib</div>
+          <div class="text-xs font-black text-slate-500 uppercase tracking-widest mt-2">Accès Patient Instantané</div>
+        </div>
+      </button>
+    </div>
+    <div class="mt-24 pt-12 border-t border-slate-900/50 flex flex-wrap justify-center gap-12 opacity-30">
+      <div class="text-lg font-black tracking-widest italic uppercase">Ministère de la Santé</div>
+      <div class="text-lg font-black tracking-widest italic uppercase">Conformité CNDP</div>
+      <div class="text-lg font-black tracking-widest italic uppercase">Maroc Digital 2030</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="py-12 border-t border-slate-900/50 bg-slate-950 text-center">
+  <p class="text-slate-600 text-xs font-bold tracking-widest uppercase">© 2026 SHITA HEALTH SYSTEMS. TOUS DROITS RÉSERVÉS.</p>
+</footer>
+
+</body>
+</html>

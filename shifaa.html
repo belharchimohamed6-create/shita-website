@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Shifaa — Plateforme SaaS pour Médecins · Shita Health Systems</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/lucide-react@0.383.0/dist/umd/lucide-react.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+  body { font-family: 'Inter', sans-serif; }
+  @keyframes shimmer { 0%,100%{opacity:0.3} 50%{opacity:1} }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .animate-shimmer { animation: shimmer 2s infinite; }
+  .animate-float { animation: float 4s ease-in-out infinite; }
+</style>
+</head>
+<body class="bg-slate-950">
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef } = React;
+const {
+  AlertTriangle, ArrowRight, BarChart3, Bell, Calendar, Check, CheckCircle2,
+  ChevronDown, ChevronRight, CreditCard, FileText, Globe, Heart, Layers, Lock,
+  Menu, MessageCircle, RefreshCw, Settings, Shield, Smartphone, Star, Stethoscope,
+  TrendingUp, Users, Wallet, X, Zap, ClipboardList, Receipt, BellRing,
+  LayoutDashboard, CircleDollarSign, Repeat2, Eye, PhoneCall, HeartPulse
+} = lucideReact;
+
+import {
+  AlertTriangle,
+  ArrowRight,
+  BarChart3,
+  Bell,
+  Calendar,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  CreditCard,
+  FileText,
+  Globe,
+  Heart,
+  Layers,
+  Lock,
+  Menu,
+  MessageCircle,
+  RefreshCw,
+  Settings,
+  Shield,
+  Smartphone,
+  Star,
+  Stethoscope,
+  TrendingUp,
+  Users,
+  Wallet,
+  X,
+  Zap,
+  ClipboardList,
+  Receipt,
+  BellRing,
+  LayoutDashboard,
+  CircleDollarSign,
+  Repeat2,
+  Eye,
+  PhoneCall,
+  HeartPulse,
+} from "lucide-react";
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SHIFAA — Doctor-Facing Landing Page
+   Theme: Dark slate-950 with teal/emerald accents (Shita Health Systems)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+// ─── Logo: Shifaa ─────────────────────────────────────────────────────────────
+const ShifaaLogo = ({ size = "md" }) => {
+  const dims =
+    size === "lg" ? "w-14 h-14"  === "md" ? "w-9 h-9" ;
+  const textSize =
+    size === "lg" ? "text-3xl"  === "md" ? "text-xl" ;
+  return (
+    <div className="flex items-center gap-2.5">
+      <div
+        className={`${dims} bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center text-white font-black ${textSize} shadow-lg shadow-emerald-500/30`}
+      >
+        S
+      </div>
+      <span className={`${textSize} font-black tracking-tight text-white`}>
+        Shi<span className="text-emerald-400">faa</span>
+      </span>
+    </div>
+  );
+};
+
+// ─── Logo: Tabib ──────────────────────────────────────────────────────────────
+const TabibLogo = ({ size = "sm" }) => {
+  const dims = size === "md" ? "w-9 h-9" ;
+  const textSize = size === "md" ? "text-xl" ;
+  return (
+    <div className="flex items-center gap-2">
+      <div
+        className={`${dims} bg-[#0f172a] border border-slate-700 rounded-xl flex items-center justify-center text-[#10b981] font-black ${textSize}`}
+      >
+        T
+      </div>
+      <span className={`${textSize} font-black tracking-tight text-white`}>
+        Tab<span className="text-[#10b981]">ib</span>
+      </span>
+    </div>
+  );
+};
+
+// ─── Shita Badge ──────────────────────────────────────────────────────────────
+const ShitaBadge = () => (
+  <div className="flex items-center gap-1.5 bg-slate-800/80 border border-slate-700 rounded-full px-3 py-1">
+    <div className="w-4 h-4 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-sm flex items-center justify-center">
+      <span className="text-white font-black text-[8px]">SH</span>
+    </div>
+    <span className="text-slate-400 text-[10px] font-bold uppercase tracking-widest">
+      Shita Health Systems
+    </span>
+  </div>
+);
+
+// ─── Section Badge ────────────────────────────────────────────────────────────
+function SectionBadge({ label, icon: Icon }) {
+  return (
+    <div className="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 px-5 py-2.5 rounded-full text-emerald-400 text-[10px] font-black uppercase tracking-[0.2em] mb-8">
+      <Icon className="w-3.5 h-3.5" />
+      {label}
+    </div>
+  );
+}
+
+// ─── Animated Counter ────────────────────────────────────────────────────────
+function AnimatedCounter({
+  target,
+  suffix = "",
+  prefix = "",
+}) {
+  const [count, setCount] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+  const counted = useRef(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !counted.current) {
+          counted.current = true;
+          let start = 0;
+          const duration = 2000;
+          const stepTime = 20;
+          const steps = duration / stepTime;
+          const increment = target / steps;
+          const timer = setInterval(() => {
+            start += increment;
+            if (start >= target) {
+              setCount(target);
+              clearInterval(timer);
+            } else {
+              setCount(Math.floor(start));
+            }
+          }, stepTime);
+        }
+      },
+      { threshold: 0.5 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [target]);
+
+  return (
+    <div
+      ref={ref}
+      className="text-4xl md:text-5xl font-black text-white tracking-tighter italic"
+    >
+      {prefix}
+      {count.toLocaleString()}
+      {suffix}
+    </div>
+  );
+}
+
+// ─── Dashboard Mockup ─────────────────────────────────────────────────────────
+function DashboardMockup() {
+  return (
+    <div className="relative w-full max-w-2xl mx-auto">
+      {/* Glow */}
+      <div className="absolute inset-0 bg-emerald-500/10 blur-3xl rounded-3xl" />
+      <div className="relative bg-slate-900 rounded-2xl border border-slate-700 overflow-hidden shadow-2xl shadow-emerald-500/10">
+        {/* Top bar */}
+        <div className="bg-slate-800/80 border-b border-slate-700 px-4 py-3 flex items-center gap-2">
+          <div className="flex gap-1.5">
+            <div className="w-3 h-3 rounded-full bg-red-500/70" />
+            <div className="w-3 h-3 rounded-full bg-yellow-500/70" />
+            <div className="w-3 h-3 rounded-full bg-emerald-500/70" />
+          </div>
+          <div className="flex-1 mx-4 bg-slate-700/50 rounded-lg px-3 py-1 text-slate-500 text-xs">
+            app.shifaa.ma/dashboard
+          </div>
+          <div className="flex items-center gap-1.5 bg-emerald-500/20 text-emerald-400 text-xs px-2 py-1 rounded-full">
+            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            En ligne
+          </div>
+        </div>
+
+        {/* Sidebar + content */}
+        <div className="flex min-h-[380px]">
+          {/* Sidebar */}
+          <div className="w-14 bg-slate-950 border-r border-slate-800 flex flex-col items-center py-4 gap-4">
+            <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center text-white font-black text-sm">S</div>
+            {[LayoutDashboard, Calendar, Users, Receipt, BarChart3, Settings].map((Icon, i) => (
+              <div key={i} className={`w-8 h-8 rounded-lg flex items-center justify-center ${i === 0 ? "bg-emerald-500/20 text-emerald-400" }`}>
+                <Icon className="w-4 h-4" />
+              </div>
+            ))}
+          </div>
+
+          {/* Main content */}
+          <div className="flex-1 p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <p className="text-slate-500 text-xs">Bonjour,</p>
+                <p className="text-white font-bold text-sm">Dr. Karimi 👋</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="relative">
+                  <Bell className="w-4 h-4 text-slate-400" />
+                  <div className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full" />
+                </div>
+                <div className="w-7 h-7 bg-emerald-500/20 rounded-full border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xs font-bold">AK</div>
+              </div>
+            </div>
+
+            {/* Stats row */}
+            <div className="grid grid-cols-4 gap-2 mb-4">
+              {[
+                { label, value, unit, color, icon: TrendingUp },
+                { label, value, unit, color, icon: Calendar },
+                { label, value, unit, color, icon: Smartphone },
+                { label, value, unit, color, icon: AlertTriangle },
+              ].map((s, i) => (
+                <div key={i} className="bg-slate-800/60 rounded-xl p-2.5 border border-slate-700/50">
+                  <p className="text-slate-500 text-[9px] uppercase tracking-wide mb-1">{s.label}</p>
+                  <p className="text-white font-black text-sm">{s.value}</p>
+                  <p className="text-slate-500 text-[9px]">{s.unit}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Appointments */}
+            <div className="bg-slate-800/40 rounded-xl border border-slate-700/50 overflow-hidden">
+              <div className="px-3 py-2 border-b border-slate-700/50 flex justify-between items-center">
+                <span className="text-white text-xs font-bold">Rendez-vous aujourd'hui</span>
+                <span className="text-emerald-400 text-[10px]">Voir tout →</span>
+              </div>
+              {[
+                { time, name, type, amt, status, src, statusColor },
+                { time, name, type, amt, status, src, statusColor },
+                { time, name, type, amt, status, src, statusColor },
+              ].map((apt, i) => (
+                <div key={i} className={`px-3 py-2 flex items-center justify-between ${i === 1 ? "bg-emerald-500/5 border-l-2 border-emerald-500" }`}>
+                  <div className="flex items-center gap-2">
+                    <span className="text-slate-500 text-[10px] font-mono w-10">{apt.time}</span>
+                    <div className="w-5 h-5 bg-slate-700 rounded-full flex items-center justify-center text-white text-[8px] font-bold">{apt.name[0]}{apt.name.split(" ")[1][0]}</div>
+                    <div>
+                      <p className="text-white text-[10px] font-medium">{apt.name}</p>
+                      <p className="text-slate-500 text-[9px]">{apt.type}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-slate-400 text-[10px] font-bold">{apt.amt}</span>
+                    <span className={`text-[8px] px-1.5 py-0.5 rounded-full font-bold ${apt.src === "Tabib" ? "bg-emerald-500/20 text-emerald-400" }`}>{apt.src}</span>
+                    <span className={`text-[8px] px-1.5 py-0.5 rounded-full font-bold ${apt.statusColor === "emerald" ? "bg-emerald-500/20 text-emerald-400" : apt.statusColor === "blue" ? "bg-blue-500/20 text-blue-400" }`}>{apt.status}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Feature Module Card ──────────────────────────────────────────────────────
+function ModuleCard({
+  icon: Icon,
+  title,
+  subtitle,
+  features,
+  accent = "emerald",
+  badge,
+}) {
+  const accentMap: Record<string, string> = {
+    emerald,
+    blue,
+    purple,
+    amber,
+    teal,
+  };
+  const iconBg: Record<string, string> = {
+    emerald,
+    blue,
+    purple,
+    amber,
+    teal,
+  };
+  const checkColor: Record<string, string> = {
+    emerald,
+    blue,
+    purple,
+    amber,
+    teal,
+  };
+
+  return (
+    <div className={`relative group bg-gradient-to-br ${accentMap[accent].split(" ").slice(0, 2).join(" ")} border ${accentMap[accent].split(" ")[2]} rounded-3xl p-8 hover:scale-[1.01] transition-all duration-500 overflow-hidden`}>
+      {badge && (
+        <div className="absolute top-5 right-5 bg-emerald-500 text-white text-[9px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider">
+          {badge}
+        </div>
+      )}
+      <div className="absolute bottom-0 right-0 w-40 h-40 opacity-5">
+        <Icon className="w-full h-full" />
+      </div>
+      <div className={`w-14 h-14 ${iconBg[accent]} rounded-2xl flex items-center justify-center mb-6`}>
+        <Icon className={`w-7 h-7 ${accentMap[accent].split(" ")[3]}`} />
+      </div>
+      <h3 className="text-2xl font-black text-white mb-1">{title}</h3>
+      <p className="text-slate-400 text-sm mb-6">{subtitle}</p>
+      <ul className="space-y-3">
+        {features.map((f, i) => (
+          <li key={i} className="flex items-start gap-3">
+            <CheckCircle2 className={`w-4 h-4 ${checkColor[accent]} flex-shrink-0 mt-0.5`} />
+            <span className="text-slate-300 text-sm">{f}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// ─── Workflow Step ────────────────────────────────────────────────────────────
+function WorkflowStep({
+  step,
+  time,
+  title,
+  description,
+  icon: Icon,
+  badge,
+  isLast = false,
+}) {
+  return (
+    <div className="relative flex gap-6 group">
+      <div className="flex flex-col items-center">
+        <div className="w-14 h-14 bg-slate-900 border-2 border-emerald-500/40 rounded-2xl flex items-center justify-center text-emerald-400 font-black text-lg group-hover:bg-emerald-500 group-hover:text-white group-hover:border-emerald-500 transition-all duration-300 z-10 relative">
+          <Icon className="w-6 h-6" />
+        </div>
+        {!isLast && (
+          <div className="w-0.5 flex-1 bg-gradient-to-b from-emerald-500/40 to-transparent my-2 min-h-[40px]" />
+        )}
+      </div>
+      <div className={`${!isLast ? "pb-10" } flex-1`}>
+        <div className="flex items-center gap-3 mb-2 flex-wrap">
+          <span className="text-emerald-500 font-black text-xs tracking-widest uppercase font-mono bg-emerald-500/10 px-2.5 py-1 rounded-full">
+            {time}
+          </span>
+          <h4 className="text-lg font-bold text-white">{title}</h4>
+          {badge && (
+            <span className="bg-blue-500/20 text-blue-400 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
+              {badge}
+            </span>
+          )}
+        </div>
+        <p className="text-slate-400 text-sm leading-relaxed">{description}</p>
+      </div>
+    </div>
+  );
+}
+
+// ─── Comparison Row ───────────────────────────────────────────────────────────
+function CompareRow({ label, before, after }) {
+  return (
+    <div className="grid grid-cols-3 gap-4 py-4 border-b border-slate-800 items-center">
+      <p className="text-slate-400 text-sm font-medium">{label}</p>
+      <div className="flex items-center gap-2">
+        <X className="w-4 h-4 text-red-400 flex-shrink-0" />
+        <span className="text-red-300 text-sm">{before}</span>
+      </div>
+      <div className="flex items-center gap-2">
+        <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+        <span className="text-emerald-300 text-sm font-medium">{after}</span>
+      </div>
+    </div>
+  );
+}
+
+// ─── Testimonial Card ─────────────────────────────────────────────────────────
+function TestimonialCard({
+  name,
+  specialty,
+  city,
+  quote,
+  gain,
+}) {
+  return (
+    <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-8 hover:border-emerald-500/30 transition-all duration-300 flex flex-col h-full">
+      <div className="flex gap-1 mb-5">
+        {[...Array(5)].map((_, i) => (
+          <Star key={i} className="w-4 h-4 text-amber-400 fill-amber-400" />
+        ))}
+      </div>
+      <p className="text-slate-300 text-sm leading-relaxed flex-1 mb-6 italic">"{quote}"</p>
+      <div className="border-t border-slate-800 pt-5 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 bg-emerald-500/20 rounded-full flex items-center justify-center text-emerald-400 font-black text-sm">
+            {name.split(" ").map(n => n[0]).join("")}
+          </div>
+          <div>
+            <p className="text-white font-bold text-sm">{name}</p>
+            <p className="text-slate-500 text-xs">{specialty} · {city}</p>
+          </div>
+        </div>
+        <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3 py-2 text-center">
+          <p className="text-emerald-400 font-black text-sm">{gain}</p>
+          <p className="text-slate-500 text-[9px] uppercase tracking-wider">gain/an</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── FAQ Accordion ────────────────────────────────────────────────────────────
+function FAQItem({ q, a }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border border-slate-800 rounded-2xl overflow-hidden hover:border-slate-700 transition-colors duration-300">
+      <button
+        className="w-full flex items-center justify-between px-7 py-5 text-left"
+        onClick={() => setOpen(!open)}
+      >
+        <span className="text-white font-semibold text-sm pr-4">{q}</span>
+        <ChevronDown
+          className={`w-5 h-5 text-emerald-400 flex-shrink-0 transition-transform duration-300 ${open ? "rotate-180" }`}
+        />
+      </button>
+      {open && (
+        <div className="px-7 pb-5">
+          <p className="text-slate-400 text-sm leading-relaxed">{a}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Pricing Feature Item ─────────────────────────────────────────────────────
+function PricingFeature({ text, highlight = false }) {
+  return (
+    <li className="flex items-center gap-3">
+      <div className="w-5 h-5 bg-emerald-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+        <Check className="w-3 h-3 text-emerald-400" />
+      </div>
+      <span className={`text-sm ${highlight ? "text-emerald-300 font-semibold" }`}>{text}</span>
+    </li>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// MAIN APP
+// ═══════════════════════════════════════════════════════════════════════════════
+
+export default function App() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const scrollTo = (id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior });
+    setMenuOpen(false);
+  };
+
+  const navLinks = [
+    { label, id },
+    { label, id },
+    { label, id },
+    { label, id },
+    { label, id },
+    { label, id },
+  ];
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-white font-sans antialiased selection:bg-emerald-500/30">
+
+      {/* ── Ambient Glow ── */}
+      <div className="fixed inset-0 pointer-events-none">
+        <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-emerald-500/5 rounded-full blur-[120px]" />
+        <div className="absolute top-1/2 right-0 w-[400px] h-[400px] bg-teal-500/5 rounded-full blur-[100px]" />
+        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-blue-500/5 rounded-full blur-[120px]" />
+      </div>
+
+      {/* ══════════════════════════════════════════════════════════
+          NAVBAR
+      ══════════════════════════════════════════════════════════ */}
+      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? "bg-slate-950/95 backdrop-blur-xl border-b border-slate-800/80 shadow-xl shadow-slate-950/50" }`}>
+        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+          {/* Brand */}
+          <div className="flex items-center gap-3">
+            <ShifaaLogo size="sm" />
+            <div className="hidden sm:block h-5 w-px bg-slate-700" />
+            <ShitaBadge />
+          </div>
+
+          {/* Desktop Nav */}
+          <div className="hidden lg:flex items-center gap-6">
+            {navLinks.map((link) => (
+              <button
+                key={link.id}
+                onClick={() => scrollTo(link.id)}
+                className="text-slate-400 hover:text-white text-sm font-medium transition-colors duration-200"
+              >
+                {link.label}
+              </button>
+            ))}
+          </div>
+
+          {/* CTA buttons */}
+          <div className="hidden md:flex items-center gap-3">
+            {/* Tabib icon button */}
+            <button
+              title="Voir Tabib"
+              className="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs px-3 py-2 rounded-xl transition-all duration-200"
+            >
+              <div className="w-5 h-5 bg-[#0f172a] border border-slate-600 rounded-md flex items-center justify-center text-[#10b981] font-black text-[10px]">T</div>
+              <span>Tabib</span>
+            </button>
+            {/* Shifaa icon button */}
+            <button
+              onClick={() => window.location.href="onboarding.html"}
+              className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black px-4 py-2 rounded-xl transition-all duration-200 shadow-lg shadow-emerald-500/25"
+            >
+              <div className="w-5 h-5 bg-white/20 rounded-md flex items-center justify-center text-white font-black text-[10px]">S</div>
+              Rejoindre Shifaa
+            </button>
+          </div>
+
+          {/* Mobile menu */}
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="lg:hidden text-slate-400 hover:text-white p-2"
+          >
+            {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+
+        {/* Mobile dropdown */}
+        {menuOpen && (
+          <div className="lg:hidden bg-slate-950/98 backdrop-blur-xl border-b border-slate-800 px-6 pb-6">
+            <div className="flex flex-col gap-4 pt-4">
+              {navLinks.map((link) => (
+                <button
+                  key={link.id}
+                  onClick={() => scrollTo(link.id)}
+                  className="text-slate-300 hover:text-white text-base font-medium text-left py-2 border-b border-slate-800"
+                >
+                  {link.label}
+                </button>
+              ))}
+              <button
+                onClick={() => window.location.href="onboarding.html"}
+                className="bg-emerald-500 text-slate-950 font-black py-3 rounded-xl mt-2"
+              >
+                Rejoindre Shifaa — 450 MAD/mois
+              </button>
+            </div>
+          </div>
+        )}
+      </nav>
+
+      {/* ══════════════════════════════════════════════════════════
+          HERO
+      ══════════════════════════════════════════════════════════ */}
+      <section className="relative pt-32 pb-20 px-6 overflow-hidden">
+        {/* Background grid */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b20_1px,transparent_1px),linear-gradient(to_bottom,#1e293b20_1px,transparent_1px)] bg-[size:4rem_4rem]" />
+
+        <div className="relative max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            {/* Top badge */}
+            <div className="inline-flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-5 py-2.5 rounded-full text-slate-300 text-xs font-bold mb-8 shadow-xl">
+              <Stethoscope className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Conçu par un médecin · Pour les médecins</span>
+              <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            </div>
+
+            {/* Headline */}
+            <div className="mb-6">
+              <h1 className="text-6xl md:text-8xl font-black tracking-tighter leading-none mb-4">
+                <span className="text-white">L'OS de </span>
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-600">
+                  Votre Cabinet
+                </span>
+              </h1>
+              <h2 className="text-3xl md:text-4xl font-black text-white tracking-tight">
+                Médical.{" "}
+                <span className="text-slate-500 font-light">Enfin.</span>
+              </h2>
+            </div>
+
+            <p className="text-slate-400 text-lg md:text-xl max-w-3xl mx-auto leading-relaxed mb-10">
+              <strong className="text-white">Shifaa</strong> est la plateforme SaaS tout-en-un qui remplace vos cahiers, vos tableurs et vos appels téléphoniques par un système médical intelligent — agenda, caisse, DMP, comptabilité et bien plus, synchronisés en temps réel avec <strong className="text-emerald-400">Tabib</strong>.
+            </p>
+
+            {/* CTA buttons */}
+            <div className="flex flex-wrap gap-4 justify-center mb-12">
+              <button
+                onClick={() => window.location.href="onboarding.html"}
+                className="group flex items-center gap-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-lg px-8 py-4 rounded-2xl transition-all duration-300 shadow-2xl shadow-emerald-500/30 hover:shadow-emerald-500/50 hover:scale-105"
+              >
+                Démarrer gratuitement
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </button>
+              <button
+                onClick={() => scrollTo("workflow")}
+                className="flex items-center gap-3 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-white font-semibold text-lg px-8 py-4 rounded-2xl transition-all duration-300"
+              >
+                <Eye className="w-5 h-5 text-emerald-400" />
+                Voir comment ça marche
+              </button>
+            </div>
+
+            {/* Trust pills */}
+            <div className="flex flex-wrap gap-3 justify-center">
+              {[
+                { icon: Shield, text },
+                { icon: Lock, text },
+                { icon: Globe, text },
+                { icon: Zap, text },
+                { icon: HeartPulse, text },
+              ].map(({ icon: Icon, text }, i) => (
+                <div key={i} className="flex items-center gap-2 bg-slate-900/60 border border-slate-800 px-4 py-2 rounded-full text-slate-400 text-xs">
+                  <Icon className="w-3.5 h-3.5 text-emerald-400" />
+                  {text}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Dashboard Mockup */}
+          <DashboardMockup />
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          STATS BAR
+      ══════════════════════════════════════════════════════════ */}
+      <section className="py-16 px-6 border-y border-slate-800 bg-slate-900/30">
+        <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+          {[
+            { target: 40000, suffix, label, prefix },
+            { target: 35, suffix, label, prefix },
+            { target: 89, suffix, label, prefix },
+            { target: 450, suffix, label, prefix },
+          ].map((stat, i) => (
+            <div key={i} className="flex flex-col items-center gap-2">
+              <AnimatedCounter target={stat.target} suffix={stat.suffix} prefix={stat.prefix} />
+              <p className="text-slate-500 text-xs leading-relaxed max-w-[150px]">{stat.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          PROBLÈME
+      ══════════════════════════════════════════════════════════ */}
+      <section className="py-24 px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <SectionBadge label="Le Problème" icon={AlertTriangle} />
+            <h2 className="text-4xl md:text-5xl font-black text-white tracking-tighter mb-4">
+              Votre cabinet mérite mieux<br />
+              <span className="text-slate-500">qu'un cahier et un téléphone.</span>
+            </h2>
+            <p className="text-slate-400 text-lg max-w-2xl mx-auto">
+              89% des médecins libéraux au Maroc perdent du temps et de l'argent chaque jour à cause d'outils inadaptés.
+            </p>
+          </div>
+
+          {/* Pain cards */}
+          <div className="grid md:grid-cols-3 gap-6 mb-16">
+            {[
+              {
+                icon: Calendar,
+                title,
+                body,
+                impact,
+                color,
+              },
+              {
+                icon: Receipt,
+                title,
+                body,
+                impact,
+                color,
+              },
+              {
+                icon: Users,
+                title,
+                body,
+                impact,
+                color,
+              },
+            ].map((card, i) => (
+              <div key={i} className="bg-slate-900/50 border border-slate-800 rounded-3xl p-8 relative overflow-hidden group hover:border-slate-700 transition-all duration-300">
+                <div className={`absolute top-0 left-0 right-0 h-1 ${card.color === "red" ? "bg-red-500/50" : card.color === "amber" ? "bg-amber-500/50" }`} />
+                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-5 ${card.color === "red" ? "bg-red-500/10 text-red-400" : card.color === "amber" ? "bg-amber-500/10 text-amber-400" }`}>
+                  <card.icon className="w-6 h-6" />
+                </div>
+                <h3 className="text-xl font-black text-white mb-3">{card.title}</h3>
+                <p className="text-slate-400 text-sm leading-relaxed mb-5">{card.body}</p>
+                <div className={`inline-flex items-center gap-2 text-xs font-black px-3 py-1.5 rounded-full ${card.color === "red" ? "bg-red-500/10 text-red-400" : card.color === "amber" ? "bg-amber-500/10 text-amber-400" }`}>
+                  <AlertTriangle className="w-3 h-3" />
+                  {card.impact}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Before / After comparison */}
+          <div className="bg-slate-900/50 border border-slate-800 rounded-3xl p-8 max-w-4xl mx-auto">
+            <div className="grid grid-cols-3 gap-4 mb-4 text-xs font-black uppercase tracking-widest">
+              <span className="text-slate-500">Situation</span>
+              <span className="text-red-400 flex items-center gap-2"><X className="w-3 h-3" /> Avant Shifaa</span>
+              <span className="text-emerald-400 flex items-center gap-2"><CheckCircle2 className="w-3 h-3" /> Avec Shifaa</span>
+            </div>
+            <CompareRow label="Prise de RDV" before="Appel téléphonique manuel" after="Booking en ligne 24h/7j via Tabib" />
+            <CompareRow label="Rappels patients" before="Aucun — 35% de No-shows" after="SMS/Notification automatique J-1" />
+            <CompareRow label="Caisse du jour" before="Cahier papier non structuré" after="Dashboard financier temps réel" />
+            <CompareRow label="Marge par acte" before="Inconnue — calcul manuel" after="Calculée automatiquement" />
+            <CompareRow label="Dossier patient" before="Fiches papier éparpillées" after="DMP numérique partagé avec Tabib" />
+            <CompareRow label="Ordonnances" before="Manuscrites, perdues souvent" after="Numériques, envoyées sur Tabib" />
+            <CompareRow label="Bilan mensuel" before="Comptable externe · 2 000 MAD" after="Rapport auto. inclus dans l'abonnement" />
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          FEATURES — 6 MODULES
+      ══════════════════════════════════════════════════════════ */}
+      <section id="features" className="py-24 px-6 bg-slate-900/20">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <SectionBadge label="Fonctionnalités" icon={Layers} />
+            <h2 className="text-4xl md:text-5xl font-black text-white tracking-tighter mb-4">
+              Tout ce dont votre cabinet<br />
+              <span className="text-emerald-400">a besoin. En un seul endroit.</span>
+            </h2>
+            <p className="text-slate-400 text-lg max-w-2xl mx-auto">
+              Shifaa intègre 6 modules professionnels interconnectés, pensés par un praticien pour les contraintes réelles du cabinet libéral marocain.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <ModuleCard
+              icon={Calendar}
+              title="Agenda Intelligent"
+              subtitle="Gestion complète de votre planning"
+              accent="emerald"
+              badge="Core"
+              features={[
+                "Vue journalière, hebdomadaire & mensuelle",
+                "Créneaux de disponibilité personnalisables",
+                "Confirmation automatique par SMS & email",
+                "Rappels J-1 aux patients (anti No-shows)",
+                "Synchronisation temps réel avec Tabib",
+                "Gestion des urgences et créneaux express",
+              ]}
+            />
+            <ModuleCard
+              icon={CircleDollarSign}
+              title="Caisse & Comptabilité"
+              subtitle="Pilotez vos finances comme un CFO"
+              accent="blue"
+              features={[
+                "Encaissement instantané par acte médical",
+                "Calcul automatique de la marge par acte",
+                "Récapitulatif journalier, mensuel et annuel",
+                "Génération de reçus & factures numériques",
+                "Suivi des impayés et relances automatiques",
+                "Export comptable PDF/Excel pour votre expert",
+              ]}
+            />
+            <ModuleCard
+              icon={ClipboardList}
+              title="Dossier Médical Patient (DMP)"
+              subtitle="L'historique complet de chaque patient"
+              accent="purple"
+              features={[
+                "Profil complet : antécédents, allergies, traitements",
+                "Historique de toutes les consultations",
+                "Ordonnances numériques signées électroniquement",
+                "Résultats d'examens attachés au dossier",
+                "Partage sécurisé avec le patient via Tabib",
+                "Recherche rapide par patient, pathologie, date",
+              ]}
+            />
+            <ModuleCard
+              icon={FileText}
+              title="Ordonnances Numériques"
+              subtitle="Prescrire en 30 secondes chrono"
+              accent="teal"
+              features={[
+                "Rédaction rapide avec bibliothèque de médicaments",
+                "Posologies pré-enregistrées personnalisables",
+                "Envoi instantané sur l'app Tabib du patient",
+                "Signature électronique sécurisée et horodatée",
+                "Historique des prescriptions par patient",
+                "Alertes interactions médicamenteuses (à venir)",
+              ]}
+            />
+            <ModuleCard
+              icon={BarChart3}
+              title="Analytics & Rapports"
+              subtitle="Décidez avec les chiffres, pas l'instinct"
+              accent="amber"
+              features={[
+                "Dashboard KPI : revenus, RDV, taux de fidélité",
+                "Analyse du chiffre d'affaires par type d'acte",
+                "Identification des créneaux les plus rentables",
+                "Rapport mensuel automatique par email",
+                "Comparaison mois/mois et année/année",
+                "Prévisions de trésorerie intelligentes",
+              ]}
+            />
+            <ModuleCard
+              icon={Users}
+              title="CRM & Fidélisation Patient"
+              subtitle="Transformez chaque patient en ambassadeur"
+              accent="emerald"
+              features={[
+                "Base de données patients structurée et searchable",
+                "Segmentation par pathologie, âge, fréquence de visite",
+                "Campagnes de rappel (bilan annuel, vaccins…)",
+                "Notation de satisfaction post-consultation",
+                "Visibilité sur votre profil Tabib (avis patients)",
+                "Statistiques de rétention et de fidélisation",
+              ]}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          WORKFLOW QUOTIDIEN
+      ══════════════════════════════════════════════════════════ */}
+      <section id="workflow" className="py-24 px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <SectionBadge label="Workflow Quotidien" icon={RefreshCw} />
+            <h2 className="text-4xl md:text-5xl font-black text-white tracking-tighter mb-4">
+              Une journée type<br />
+              <span className="text-emerald-400">avec Shifaa.</span>
+            </h2>
+            <p className="text-slate-400 text-lg max-w-2xl mx-auto">
+              De l'ouverture du cabinet à la clôture de caisse, Shifaa orchestre chaque moment de votre journée médicale.
+            </p>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-16 items-start">
+            {/* Steps */}
+            <div>
+              <WorkflowStep
+                step={1}
+                time="07h30 — Avant d'arriver"
+                title="Votre agenda, prêt avant vous"
+                description="Vos patients ont reçu leur rappel automatique la veille. Votre planning du jour est déjà confirmé à 90%. Vous voyez en un coup d'œil les rendez-vous Tabib (booking en ligne) et les créneaux directs."
+                icon={Bell}
+                badge="Automatique"
+              />
+              <WorkflowStep
+                step={2}
+                time="09h00 — Première consultation"
+                title="DMP instantané à l'ouverture du dossier"
+                description="En un clic, accédez au profil complet du patient : antécédents, ordonnances précédentes, historique des actes et montants. Vous êtes informé avant même qu'il entre dans la salle."
+                icon={ClipboardList}
+              />
+              <WorkflowStep
+                step={3}
+                time="09h20 — Fin de consultation"
+                title="Ordonnance numérique en 30 secondes"
+                description="Sélectionnez les médicaments depuis votre bibliothèque personnelle, ajustez les posologies. L'ordonnance est signée et envoyée automatiquement sur l'app Tabib du patient. Il la reçoit avant de quitter le cabinet."
+                icon={FileText}
+                badge="Synchro Tabib"
+              />
+              <WorkflowStep
+                step={4}
+                time="09h22 — Encaissement"
+                title="Caisse automatique en 2 clics"
+                description="Le montant de l'acte est pré-rempli. Confirmez l'encaissement : la caisse du jour est mise à jour instantanément. Le reçu numérique est généré. Votre comptabilité est à jour en temps réel."
+                icon={Wallet}
+              />
+              <WorkflowStep
+                step={5}
+                time="13h00 — Pause déjeuner"
+                title="Dashboard mi-journée"
+                description="En 30 secondes, consultez vos KPIs du matin : revenus encaissés, nombre de patients vus, taux de présence. Vous identifiez d'un coup d'œil si votre après-midi est complet ou s'il reste des créneaux."
+                icon={BarChart3}
+              />
+              <WorkflowStep
+                step={6}
+                time="18h30 — Clôture"
+                title="Bilan du jour automatique"
+                description="Shifaa génère automatiquement votre récapitulatif journalier : total encaissé, actes réalisés, patients traités, No-shows. Votre comptable virtuel a déjà tout enregistré. Vous rentrez l'esprit libre."
+                icon={TrendingUp}
+                isLast
+              />
+            </div>
+
+            {/* Right side: mini-dashboard cards */}
+            <div className="space-y-4 sticky top-24">
+              {/* Notification card */}
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-9 h-9 bg-emerald-500/20 rounded-xl flex items-center justify-center">
+                    <BellRing className="w-5 h-5 text-emerald-400" />
+                  </div>
+                  <div>
+                    <p className="text-white font-bold text-sm">Rappels envoyés automatiquement</p>
+                    <p className="text-slate-500 text-xs">Hier soir à 20h00</p>
+                  </div>
+                </div>
+                {["Salma Moussaoui", "Youssef Benkhalil", "Nadia Alami", "Karim Hammadi"].map((name, i) => (
+                  <div key={i} className="flex items-center gap-3 py-2 border-b border-slate-800 last:border-0">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                    <span className="text-slate-300 text-sm">{name}</span>
+                    <span className="ml-auto text-emerald-400 text-xs font-bold">✓ Confirmé</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Revenue card */}
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                <p className="text-slate-500 text-xs uppercase tracking-widest mb-3">Revenus en temps réel</p>
+                <div className="flex items-end gap-3 mb-4">
+                  <p className="text-4xl font-black text-white">18 400</p>
+                  <p className="text-emerald-400 font-bold mb-1">MAD</p>
+                  <div className="ml-auto flex items-center gap-1 text-emerald-400 text-sm font-bold">
+                    <TrendingUp className="w-4 h-4" />
+                    +12%
+                  </div>
+                </div>
+                {/* Mini bar chart */}
+                <div className="flex items-end gap-1 h-16">
+                  {[40, 65, 50, 80, 70, 90, 100].map((h, i) => (
+                    <div key={i} className="flex-1 rounded-sm" style={{ height: `${h}%`, background === 6 ? "#10b981"  }} />
+                  ))}
+                </div>
+                <div className="flex justify-between mt-2">
+                  {["L", "M", "M", "J", "V", "S", "Auj."].map((d, i) => (
+                    <span key={i} className={`text-[10px] ${i === 6 ? "text-emerald-400 font-bold" }`}>{d}</span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Ordonnance card */}
+              <div className="bg-slate-900 border border-emerald-500/20 rounded-2xl p-5">
+                <div className="flex items-center gap-2 mb-4">
+                  <FileText className="w-4 h-4 text-emerald-400" />
+                  <p className="text-white font-bold text-sm">Ordonnance envoyée via Tabib</p>
+                  <div className="ml-auto w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
+                </div>
+                <div className="bg-slate-800/50 rounded-xl p-3 text-xs space-y-2">
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Patient</span>
+                    <span className="text-white font-medium">Youssef Benkhalil</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Médicament 1</span>
+                    <span className="text-emerald-300">Amoxicilline 1g · 1cp × 3/j</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Médicament 2</span>
+                    <span className="text-emerald-300">Ibuprofène 400mg · SOS</span>
+                  </div>
+                  <div className="flex justify-between border-t border-slate-700 pt-2 mt-2">
+                    <span className="text-slate-500">Statut</span>
+                    <span className="text-emerald-400 font-bold">✓ Reçu sur Tabib</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          TABIB INTEGRATION
+      ══════════════════════════════════════════════════════════ */}
+      <section id="tabib" className="py-24 px-6 bg-slate-900/20">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <SectionBadge label="Écosystème Connecté" icon={Repeat2} />
+            <h2 className="text-4xl md:text-5xl font-black text-white tracking-tighter mb-4">
+              Shifaa × Tabib :{" "}
+              <span className="text-emerald-400">La Synergie</span>
+            </h2>
+            <p className="text-slate-400 text-lg max-w-2xl mx-auto">
+              Shifaa et Tabib communiquent en temps réel via une API bidirectionnelle sécurisée. Chaque action sur l'un se reflète instantanément sur l'autre.
+            </p>
+          </div>
+
+          {/* Architecture visual */}
+          <div className="flex flex-col lg:flex-row items-center justify-center gap-6 mb-16">
+            {/* Shifaa side */}
+            <div className="bg-gradient-to-br from-emerald-500/10 to-teal-500/5 border border-emerald-500/30 rounded-3xl p-8 flex-1 max-w-sm">
+              <ShifaaLogo size="md" />
+              <p className="text-slate-400 text-sm mt-3 mb-6">Portail Médecin — Web SaaS</p>
+              <ul className="space-y-3">
+                {[
+                  "📅 Agenda maître du cabinet",
+                  "💳 Caisse & comptabilité",
+                  "📋 Dossier médical complet",
+                  "📝 Rédaction d'ordonnances",
+                  "📊 Dashboard analytics",
+                  "🔔 Notifications patients",
+                ].map((item, i) => (
+                  <li key={i} className="text-slate-300 text-sm flex items-center gap-2">
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* API Bridge */}
+            <div className="flex flex-col items-center gap-4 px-4">
+              <div className="flex flex-col items-center gap-2">
+                {["RDV Booking", "Ordonnances", "DMP Patient", "Notifications", "Avis & Notations"].map((label, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <ChevronRight className="w-4 h-4 text-emerald-400" />
+                    <span className="bg-slate-800 border border-slate-700 text-slate-300 text-xs px-3 py-1 rounded-full">{label}</span>
+                    <ChevronRight className="w-4 h-4 text-blue-400 rotate-180" />
+                  </div>
+                ))}
+              </div>
+              <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl px-5 py-3 text-center">
+                <p className="text-emerald-400 font-black text-xs uppercase tracking-widest">API Bidirectionnelle</p>
+                <p className="text-slate-500 text-[10px] mt-1">Sync · Temps Réel · Sécurisé</p>
+                <div className="flex justify-center gap-1 mt-2">
+                  {[...Array(3)].map((_, i) => (
+                    <div key={i} className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" style={{ animationDelay: `${i * 0.2}s` }} />
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Tabib side */}
+            <div className="bg-gradient-to-br from-blue-500/10 to-slate-900/5 border border-blue-500/20 rounded-3xl p-8 flex-1 max-w-sm">
+              <TabibLogo size="md" />
+              <p className="text-slate-400 text-sm mt-3 mb-6">Portail Patient — App Mobile</p>
+              <ul className="space-y-3">
+                {[
+                  "📅 Prise de RDV en ligne 24h/7j",
+                  "📂 Accès au dossier médical partagé",
+                  "💊 Ordonnances numériques reçues",
+                  "⭐ Notation & avis du médecin",
+                  "🔔 Rappels & confirmations auto.",
+                  "📍 Localisation des cabinets",
+                ].map((item, i) => (
+                  <li key={i} className="text-slate-300 text-sm">{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* 3 Sync Scenarios */}
+          <h3 className="text-2xl font-black text-white text-center mb-8">
+            3 scénarios de synchronisation clés
+          </h3>
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              {
+                title,
+                steps: [
+                  "Le patient ouvre Tabib",
+                  "Choisit votre profil et un créneau libre",
+                  "Confirme le RDV en 2 clics",
+                  "→ Le créneau est instantanément bloqué sur votre Shifaa",
+                  "→ Vous recevez une notification",
+                ],
+                icon: Calendar,
+                accent,
+              },
+              {
+                title,
+                steps: [
+                  "Vous rédigez l'ordonnance sur Shifaa",
+                  "Cliquez sur « Envoyer au patient »",
+                  "→ L'ordonnance arrive sur Tabib du patient en <3 secondes",
+                  "→ Le patient peut la montrer en pharmacie",
+                  "→ Elle est archivée dans son DMP",
+                ],
+                icon: FileText,
+                accent,
+              },
+              {
+                title,
+                steps: [
+                  "Post-consultation, Tabib envoie un questionnaire",
+                  "Le patient note la consultation (1-5 étoiles)",
+                  "→ La note apparaît sur votre profil Tabib",
+                  "→ Votre réputation digitale se construit automatiquement",
+                  "→ Plus de notes = plus de nouveaux patients",
+                ],
+                icon: Star,
+                accent,
+              },
+            ].map((scenario, i) => (
+              <div key={i} className="bg-slate-900/50 border border-slate-800 rounded-3xl p-7 hover:border-slate-700 transition-all duration-300">
+                <div className={`w-11 h-11 rounded-xl flex items-center justify-center mb-5 ${i === 0 ? "bg-emerald-500/15 text-emerald-400"  === 1 ? "bg-blue-500/15 text-blue-400" }`}>
+                  <scenario.icon className="w-5 h-5" />
+                </div>
+                <h4 className="text-white font-bold text-base mb-4">{scenario.title}</h4>
+                <ol className="space-y-2">
+                  {scenario.steps.map((step, j) => (
+                    <li key={j} className={`text-xs leading-relaxed ${step.startsWith("→") ? "text-emerald-400 font-medium" }`}>
+                      {step.startsWith("→") ? step : `${j + 1}. ${step}`}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          ROI CALCULATOR
+      ══════════════════════════════════════════════════════════ */}
+      <section id="roi" className="py-24 px-6">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-16">
+            <SectionBadge label="Retour sur Investissement" icon={TrendingUp} />
+            <h2 className="text-4xl md:text-5xl font-black text-white tracking-tighter mb-4">
+              Shifaa vous rapporte<br />
+              <span className="text-emerald-400">bien plus qu'il ne coûte.</span>
+            </h2>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8 mb-12">
+            {/* Before */}
+            <div className="bg-red-500/5 border border-red-500/20 rounded-3xl p-8">
+              <h3 className="text-red-400 font-black uppercase text-xs tracking-widest mb-6 flex items-center gap-2">
+                <X className="w-4 h-4" /> Sans Shifaa — Situation actuelle
+              </h3>
+              <div className="space-y-4">
+                {[
+                  { label, value, sub },
+                  { label, value, sub },
+                  { label, value, sub },
+                  { label, value, sub },
+                  { label, value, sub },
+                ].map((row, i) => (
+                  <div key={i} className="flex justify-between items-center py-3 border-b border-red-500/10">
+                    <span className="text-slate-400 text-sm">{row.label}</span>
+                    <div className="text-right">
+                      <p className="text-white font-bold text-sm">{row.value}</p>
+                      <p className="text-slate-600 text-xs">{row.sub}</p>
+                    </div>
+                  </div>
+                ))}
+                <div className="pt-4 flex justify-between items-center">
+                  <span className="text-red-400 font-black">Revenu net effectif</span>
+                  <span className="text-red-400 font-black text-2xl">~9 675 MAD</span>
+                </div>
+              </div>
+            </div>
+
+            {/* After */}
+            <div className="bg-emerald-500/5 border border-emerald-500/20 rounded-3xl p-8">
+              <h3 className="text-emerald-400 font-black uppercase text-xs tracking-widest mb-6 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4" /> Avec Shifaa — Nouveau standard
+              </h3>
+              <div className="space-y-4">
+                {[
+                  { label, value, sub },
+                  { label, value, sub },
+                  { label, value, sub },
+                  { label, value, sub },
+                  { label, value, sub },
+                ].map((row, i) => (
+                  <div key={i} className="flex justify-between items-center py-3 border-b border-emerald-500/10">
+                    <span className="text-slate-400 text-sm">{row.label}</span>
+                    <div className="text-right">
+                      <p className="text-white font-bold text-sm">{row.value}</p>
+                      <p className="text-emerald-600 text-xs">{row.sub}</p>
+                    </div>
+                  </div>
+                ))}
+                <div className="pt-4 flex justify-between items-center">
+                  <span className="text-emerald-400 font-black">Revenu net effectif</span>
+                  <span className="text-emerald-400 font-black text-2xl">~22 800 MAD</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Net gain */}
+          <div className="bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-emerald-500/10 border border-emerald-500/30 rounded-3xl p-10 text-center">
+            <p className="text-slate-400 text-sm uppercase tracking-widest mb-3">Gain net annuel estimé avec Shifaa</p>
+            <p className="text-7xl font-black text-emerald-400 tracking-tighter mb-3">+39 600 MAD</p>
+            <p className="text-slate-400 text-base">Pour un abonnement de seulement <strong className="text-white">5 400 MAD / an</strong> — soit un ROI de <strong className="text-emerald-400">733%</strong></p>
+            <div className="flex flex-wrap justify-center gap-6 mt-8">
+              {[
+                { value, label },
+                { value, label },
+                { value, label },
+              ].map((kpi, i) => (
+                <div key={i} className="bg-slate-900/50 border border-slate-800 rounded-2xl px-8 py-5">
+                  <p className="text-3xl font-black text-white">{kpi.value}</p>
+                  <p className="text-slate-500 text-xs mt-1">{kpi.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          PRICING
+      ══════════════════════════════════════════════════════════ */}
+      <section id="pricing" className="py-24 px-6 bg-slate-900/20">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-16">
+            <SectionBadge label="Tarification" icon={CreditCard} />
+            <h2 className="text-4xl md:text-5xl font-black text-white tracking-tighter mb-4">
+              Simple. Transparent.{" "}
+              <span className="text-emerald-400">Tout inclus.</span>
+            </h2>
+            <p className="text-slate-400 text-lg">
+              Un seul forfait. Aucun frais caché. Aucune surprise.
+            </p>
+          </div>
+
+          <div className="relative bg-gradient-to-br from-slate-900 to-slate-900/50 border border-emerald-500/30 rounded-3xl p-10 max-w-2xl mx-auto shadow-2xl shadow-emerald-500/10">
+            {/* Best value badge */}
+            <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 font-black text-xs px-6 py-2 rounded-full uppercase tracking-widest shadow-lg shadow-emerald-500/30">
+              🇲🇦 Offre Lancement — Premier Mois Offert
+            </div>
+
+            <div className="text-center mb-10 mt-4">
+              <ShifaaLogo size="lg" />
+              <p className="text-slate-400 text-sm mt-3">Shifaa Pro — Accès Cabinet Complet</p>
+              <div className="flex items-end justify-center gap-2 mt-6">
+                <span className="text-slate-600 text-xl line-through">600 MAD</span>
+                <span className="text-6xl font-black text-white tracking-tighter">450</span>
+                <div className="pb-2">
+                  <span className="text-emerald-400 font-black text-xl">MAD</span>
+                  <p className="text-slate-500 text-xs">/mois HT</p>
+                </div>
+              </div>
+              <p className="text-emerald-400 text-sm mt-2 font-medium">soit 5 400 MAD/an · Économisez 1 800 MAD</p>
+            </div>
+
+            {/* Features */}
+            <div className="grid md:grid-cols-2 gap-3 mb-10">
+              <ul className="space-y-3">
+                <PricingFeature text="Agenda intelligent illimité" />
+                <PricingFeature text="Caisse & comptabilité intégrée" />
+                <PricingFeature text="Dossier médical patient (DMP)" />
+                <PricingFeature text="Ordonnances numériques illimitées" />
+                <PricingFeature text="Dashboard analytics temps réel" />
+                <PricingFeature text="CRM & gestion patients" />
+              </ul>
+              <ul className="space-y-3">
+                <PricingFeature text="Rappels SMS automatiques" highlight />
+                <PricingFeature text="Profil sur l'app Tabib inclus" highlight />
+                <PricingFeature text="Synchronisation Tabib temps réel" highlight />
+                <PricingFeature text="Export comptable PDF/Excel" />
+                <PricingFeature text="Support dédié 6j/7" />
+                <PricingFeature text="Mises à jour gratuites à vie" />
+              </ul>
+            </div>
+
+            <button
+              onClick={() => window.location.href="onboarding.html"}
+              className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-lg py-5 rounded-2xl transition-all duration-300 shadow-xl shadow-emerald-500/30 hover:shadow-emerald-500/50 hover:scale-[1.02] flex items-center justify-center gap-3"
+            >
+              Démarrer mon premier mois gratuit
+              <ArrowRight className="w-5 h-5" />
+            </button>
+            <p className="text-slate-500 text-xs text-center mt-4">
+              Sans engagement · Résiliable à tout moment · Setup en 15 minutes
+            </p>
+          </div>
+
+          {/* Add-ons */}
+          <div className="grid md:grid-cols-3 gap-4 mt-8">
+            {[
+              { title, desc, price },
+              { title, desc, price },
+              { title, desc, price },
+            ].map((addon, i) => (
+              <div key={i} className="bg-slate-900/50 border border-slate-800 rounded-2xl p-5 text-center">
+                <p className="text-white font-bold text-sm mb-2">{addon.title}</p>
+                <p className="text-slate-500 text-xs mb-3">{addon.desc}</p>
+                <p className="text-emerald-400 text-xs font-bold">{addon.price}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          TESTIMONIALS
+      ══════════════════════════════════════════════════════════ */}
+      <section className="py-24 px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <SectionBadge label="Ils ont adopté Shifaa" icon={Star} />
+            <h2 className="text-4xl md:text-5xl font-black text-white tracking-tighter mb-4">
+              Des praticiens qui témoignent.{" "}
+              <span className="text-emerald-400">Des résultats qui parlent.</span>
+            </h2>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            <TestimonialCard
+              name="Dr. Amine Karimi"
+              specialty="Cardiologue"
+              city="Casablanca"
+              quote="En 3 mois, mes No-shows sont passés de 38% à 6%. Le simple système de rappels automatiques a suffi à récupérer plus de 3 000 MAD par mois. Shifaa se rembourse tout seul."
+              gain="+36 000 MAD"
+            />
+            <TestimonialCard
+              name="Dr. Salma Bennani"
+              specialty="Pédiatre"
+              city="Rabat"
+              quote="La gestion des dossiers patients est révolutionnaire. Je retrouve l'historique complet d'un enfant en 2 secondes. Les parents adorent recevoir les ordonnances directement sur Tabib. C'est professionnel et rassurant."
+              gain="+28 000 MAD"
+            />
+            <TestimonialCard
+              name="Dr. Mehdi Tazi"
+              specialty="Généraliste"
+              city="Marrakech"
+              quote="Le dashboard comptable m'a permis de réaliser que certains actes n'étaient pas rentables. J'ai revu ma grille tarifaire. Mon revenu a augmenté de 22% sans augmenter mon nombre de patients."
+              gain="+41 000 MAD"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          SÉCURITÉ
+      ══════════════════════════════════════════════════════════ */}
+      <section className="py-20 px-6 bg-slate-900/30">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <SectionBadge label="Sécurité & Conformité" icon={Shield} />
+            <h2 className="text-3xl md:text-4xl font-black text-white tracking-tighter mb-4">
+              Vos données médicales{" "}
+              <span className="text-emerald-400">méritent la meilleure protection.</span>
+            </h2>
+          </div>
+
+          <div className="grid md:grid-cols-4 gap-5">
+            {[
+              { icon: Lock, title, desc },
+              { icon: Shield, title, desc },
+              { icon: Globe, title, desc },
+              { icon: Eye, title, desc },
+            ].map((item, i) => (
+              <div key={i} className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 text-center hover:border-emerald-500/20 transition-all duration-300">
+                <div className="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <item.icon className="w-6 h-6 text-emerald-400" />
+                </div>
+                <h4 className="text-white font-bold text-sm mb-2">{item.title}</h4>
+                <p className="text-slate-500 text-xs leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          FAQ
+      ══════════════════════════════════════════════════════════ */}
+      <section id="faq" className="py-24 px-6">
+        <div className="max-w-3xl mx-auto">
+          <div className="text-center mb-16">
+            <SectionBadge label="Questions Fréquentes" icon={MessageCircle} />
+            <h2 className="text-4xl font-black text-white tracking-tighter mb-4">
+              Vous avez des questions.<br />
+              <span className="text-emerald-400">Nous avons les réponses.</span>
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            <FAQItem
+              q="Combien de temps faut-il pour mettre en place Shifaa dans mon cabinet ?"
+              a="Le setup complet prend moins de 15 minutes. Vous créez votre compte, renseignez votre profil médecin, configurez vos actes et vos tarifs, et c'est prêt. Notre équipe vous accompagne gratuitement lors d'une session de formation on-site de 2 heures."
+            />
+            <FAQItem
+              q="Mes données et celles de mes patients sont-elles sécurisées ?"
+              a="Absolument. Shifaa utilise le chiffrement AES-256 (standard bancaire) pour toutes les données. Nous sommes en cours de conformité complète avec la CNDP (Commission Nationale de contrôle de la Protection des Données à caractère Personnel). Les données sont hébergées sur des serveurs sécurisés au Maroc. Aucune donnée médicale ne quitte le territoire marocain."
+            />
+            <FAQItem
+              q="Est-ce que Tabib est obligatoire pour utiliser Shifaa ?"
+              a="Non. Shifaa est 100% fonctionnel en autonomie complète, sans Tabib. Cependant, l'activation de votre profil Tabib (incluse dans l'abonnement) vous permet de recevoir des patients via booking en ligne, d'envoyer des ordonnances numériques et de construire votre réputation digitale. La majorité de nos médecins choisissent d'activer cette synchronisation dès le premier mois."
+            />
+            <FAQItem
+              q="Je ne suis pas très à l'aise avec la technologie. Shifaa est-il facile à utiliser ?"
+              a="Shifaa a été conçu par un médecin praticien, pas par des ingénieurs déconnectés du terrain. L'interface est pensée pour être intuitive même pour les praticiens non-technophiles. De plus, notre support est disponible 6 jours sur 7 par téléphone et chat, et nous offrons une formation en présentiel à votre cabinet."
+            />
+            <FAQItem
+              q="Puis-je gérer plusieurs médecins ou associés dans un même cabinet ?"
+              a="Oui. La version Shifaa Clinic permet de gérer plusieurs praticiens sous un même compte cabinet, avec des agendas séparés, des caisses individuelles et une comptabilité consolidée. Un supplément de 150 MAD/mois par praticien additionnel s'applique."
+            />
+            <FAQItem
+              q="Que se passe-t-il si je veux arrêter mon abonnement ?"
+              a="Shifaa est sans engagement. Vous pouvez résilier à tout moment depuis votre espace compte. L'ensemble de vos données (patients, comptabilité, ordonnances) vous est restitué en format exportable (Excel/PDF) dans les 72 heures suivant votre demande. Vos données ne sont jamais retenues en otage."
+            />
+            <FAQItem
+              q="Comment fonctionne le premier mois gratuit ?"
+              a="Lors de votre inscription, aucune carte bancaire n'est requise pour le premier mois. Vous accédez à toutes les fonctionnalités Shifaa Pro sans restriction pendant 30 jours. À l'issue de cette période, vous choisissez de continuer (450 MAD/mois) ou non, sans aucune obligation."
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          ONBOARDING CTA
+      ══════════════════════════════════════════════════════════ */}
+      <section id="onboarding" className="py-24 px-6 relative overflow-hidden">
+        {/* Background */}
+        <div className="absolute inset-0 bg-gradient-to-br from-emerald-950/50 via-slate-950 to-teal-950/30" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b30_1px,transparent_1px),linear-gradient(to_bottom,#1e293b30_1px,transparent_1px)] bg-[size:4rem_4rem]" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-emerald-500/8 rounded-full blur-[100px] pointer-events-none" />
+
+        <div className="relative max-w-4xl mx-auto text-center">
+          {/* Logo */}
+          <div className="flex justify-center mb-8">
+            <ShifaaLogo size="lg" />
+          </div>
+
+          <h2 className="text-5xl md:text-7xl font-black text-white tracking-tighter leading-none mb-6">
+            Votre cabinet.{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-400">
+              Réinventé.
+            </span>
+          </h2>
+
+          <p className="text-slate-400 text-xl max-w-2xl mx-auto mb-4 leading-relaxed">
+            Rejoignez les premiers médecins marocains qui ont transformé leur cabinet en quelques minutes. 
+            Zéro papier. Zéro No-show. 100% rentable.
+          </p>
+
+          <p className="text-emerald-400 font-bold text-lg mb-12">
+            🎁 Premier mois 100% gratuit · Sans carte bancaire · Sans engagement
+          </p>
+
+          {/* Main CTA */}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-10">
+            <a
+              href="#"
+              className="group flex items-center justify-center gap-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xl px-10 py-5 rounded-2xl transition-all duration-300 shadow-2xl shadow-emerald-500/40 hover:shadow-emerald-500/60 hover:scale-105"
+            >
+              <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center font-black text-lg">S</div>
+              Commencer l'onboarding Shifaa
+              <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
+            </a>
+          </div>
+
+          {/* Secondary contact */}
+          <div className="flex flex-wrap gap-4 justify-center">
+            <a
+              href="tel:+212600000000"
+              className="flex items-center gap-2 bg-slate-800/60 border border-slate-700 hover:border-slate-600 text-slate-300 hover:text-white text-sm px-6 py-3 rounded-xl transition-all duration-200"
+            >
+              <PhoneCall className="w-4 h-4 text-emerald-400" />
+              Être rappelé par notre équipe
+            </a>
+            <a
+              href="#"
+              className="flex items-center gap-2 bg-slate-800/60 border border-slate-700 hover:border-slate-600 text-slate-300 hover:text-white text-sm px-6 py-3 rounded-xl transition-all duration-200"
+            >
+              <MessageCircle className="w-4 h-4 text-emerald-400" />
+              Démo en présentiel à votre cabinet
+            </a>
+          </div>
+
+          {/* Trust stats */}
+          <div className="flex flex-wrap justify-center gap-8 mt-16 pt-10 border-t border-slate-800">
+            {[
+              { value, label },
+              { value, label },
+              { value, label },
+              { value, label },
+            ].map((stat, i) => (
+              <div key={i} className="text-center">
+                <p className="text-2xl font-black text-white">{stat.value}</p>
+                <p className="text-slate-500 text-xs mt-1">{stat.label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          FOOTER
+      ══════════════════════════════════════════════════════════ */}
+      <footer className="border-t border-slate-800 bg-slate-950 py-16 px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid md:grid-cols-4 gap-10 mb-12">
+            {/* Brand */}
+            <div className="md:col-span-1">
+              <ShifaaLogo size="md" />
+              <p className="text-slate-500 text-sm mt-4 leading-relaxed">
+                Le système d'exploitation du cabinet médical marocain moderne.
+              </p>
+              <div className="mt-4">
+                <ShitaBadge />
+              </div>
+              <div className="flex gap-3 mt-6">
+                <TabibLogo size="sm" />
+              </div>
+            </div>
+
+            {/* Shifaa links */}
+            <div>
+              <p className="text-white font-black text-sm uppercase tracking-widest mb-5">Shifaa</p>
+              <ul className="space-y-3">
+                {["Fonctionnalités", "Tarification", "Workflow", "Sécurité", "Onboarding"].map((l, i) => (
+                  <li key={i}>
+                    <a href="#" className="text-slate-500 hover:text-white text-sm transition-colors duration-200">{l}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Tabib links */}
+            <div>
+              <p className="text-white font-black text-sm uppercase tracking-widest mb-5">Tabib</p>
+              <ul className="space-y-3">
+                {["Télécharger l'app", "Prendre RDV", "Mon dossier médical", "Trouver un médecin", "Ordonnances"].map((l, i) => (
+                  <li key={i}>
+                    <a href="#" className="text-slate-500 hover:text-white text-sm transition-colors duration-200">{l}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Legal */}
+            <div>
+              <p className="text-white font-black text-sm uppercase tracking-widest mb-5">Légal & Contact</p>
+              <ul className="space-y-3">
+                {["Politique de confidentialité", "Conditions d'utilisation", "Conformité CNDP", "Nous contacter", "Support médecin"].map((l, i) => (
+                  <li key={i}>
+                    <a href="#" className="text-slate-500 hover:text-white text-sm transition-colors duration-200">{l}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <p className="text-slate-600 text-sm">
+              © 2025 Shita Health Systems. Tous droits réservés. · Shifaa & Tabib sont des marques déposées.
+            </p>
+            <div className="flex items-center gap-2 text-slate-500 text-sm">
+              <span>Fait avec</span>
+              <Heart className="w-4 h-4 text-red-400 fill-red-400" />
+              <span>au Maroc 🇲🇦</span>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+
+<script>
+// Add back-to-SHITA link to nav after render
+window.addEventListener('load', function() {
+  setTimeout(function() {
+    var nav = document.querySelector('nav');
+    if (nav) {
+      var back = document.createElement('a');
+      back.href = 'shita.html';
+      back.innerHTML = '← SHITA';
+      back.style.cssText = 'position:fixed;top:0;left:0;z-index:9999;font-size:11px;font-weight:700;color:rgba(255,255,255,0.35);padding:8px 14px;text-decoration:none;letter-spacing:0.05em;';
+      back.onmouseover = function(){ this.style.color='#10b981'; };
+      back.onmouseout = function(){ this.style.color='rgba(255,255,255,0.35)'; };
+      document.body.appendChild(back);
+    }
+  }, 500);
+});
+</script>
+</body>
+</html>
